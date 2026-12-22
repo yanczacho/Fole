@@ -17,7 +17,7 @@ tags: [fole, midi]
 | 17/12/2026 22:17 | Teclado definido | Casio CTK-496, 61 teclas, conexão MIDI de 5 pinos. |
 | 17/12/2026 22:23 | Início aprovado | Primeira versão com GeneralUser GS e documentação contínua. |
 | 17/12/2026 | Versão 1.0.0 | Notas caindo, transposição, mãos, instrumentos e repetição. |
-| 22/12/2026 | Repositório no GitHub | Código e documentação no repositório público `yanczacho/Fole`, com a tag `v1.0.0`. |
+| 22/12/2026 | Repositório no GitHub | Código e documentação no repositório público `yanczacho/Fole`. |
 
 ## Planejado
 

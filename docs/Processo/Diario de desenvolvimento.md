@@ -13,7 +13,8 @@ Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
 - Projeto colocado sob controle de versão no repositório público `yanczacho/Fole`.
 - Criados README, roteiro, diário, problemas conhecidos, testes, fluxo de trabalho e modelos de issue.
-- A versão 1.0.0 foi marcada com a tag `v1.0.0`, e o `Fole.html` publicado como Release.
+- Repositório criado pelo autor no formato SHA-256 do Git. O commit foi refeito nesse formato.
+- Tag `v1.0.0` e Release com o `Fole.html` ficam a criar pelo autor na página do GitHub: esta sessão do Claude não tem permissão para criá-las.
 - Nenhuma mudança no código do programa.
 
 ## 17/12/2026 – Versão 1.0.0

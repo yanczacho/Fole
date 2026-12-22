@@ -15,7 +15,7 @@ tags: [fole, processo, git]
 4. **Testar:** `npm test` e o roteiro manual de [Testes](Testes.md).
 5. **Documentar:** atualizar histórico, linha do tempo, recursos, roteiro, diário e, se for o caso, problemas conhecidos.
 6. **Juntar:** levar o ramo para `main`.
-7. **Publicar:** subir o número em `package.json`, gerar o `Fole.html`, criar a tag (`v1.1.0`) e a Release com o arquivo anexado.
+7. **Publicar:** subir o número em `package.json`, gerar o `Fole.html` e criar no GitHub a Release com a tag (`v1.1.0`) e o arquivo anexado. A Release é criada pelo autor na página do repositório.
 
 ## Numeração
 
