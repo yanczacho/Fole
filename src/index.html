@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fole</title>
+<style>/*ESTILO*/</style>
+</head>
+<body class="sem-musica">
+<header class="topo">
+  <button id="irMusicas" class="marca" title="Voltar para suas músicas">Fole</button>
+  <h1 id="titulo"></h1>
+  <button id="abrir" class="bt claro">Abrir MIDI</button>
+  <button id="ajuda" class="bt liso">Ajuda</button>
+  <input id="arquivo" type="file" accept=".mid,.midi,.kar,.rmi" multiple hidden>
+</header>
+
+<section class="inicio" id="inicio">
+  <div class="soltar" id="soltar">
+    <h2>Abra uma música para praticar</h2>
+    <p>Arraste seus arquivos MIDI para cá ou escolha no computador. Pode ser mais de um.</p>
+    <button id="abrir2" class="bt claro grande">Escolher arquivos</button>
+  </div>
+  <div id="blocoMusicas" hidden><h2>Suas músicas</h2><ul id="lista" class="lista"></ul></div>
+</section>
+
+<main class="estudio">
+  <aside class="painel" aria-label="Ajustes da música">
+    <section>
+      <h2>Tom</h2>
+      <div id="tomAtual" class="tom-atual"></div>
+      <div id="seletorTom" class="oitava" role="group" aria-label="Escolher o tom"></div>
+      <div class="linha-bt">
+        <button class="bt" data-transp="-1" title="Tecla −">− semitom</button>
+        <button class="bt" data-transp="1" title="Tecla +">+ semitom</button>
+        <button class="bt" data-transp="-12">− oitava</button>
+        <button class="bt" data-transp="12">+ oitava</button>
+      </div>
+      <button id="tomOriginal" class="bt liso">Voltar ao tom original</button>
+      <label class="campo">Tom original <select id="tomBase"></select></label>
+      <p id="notaTom" class="nota"></p>
+    </section>
+    <section>
+      <h2>Mãos e instrumentos</h2>
+      <div id="partes"></div>
+      <button id="sugerir" class="bt liso">Refazer sugestão de mãos</button>
+    </section>
+    <section>
+      <h2>Teclado</h2>
+      <label class="campo">Tamanho <select id="teclas"></select></label>
+      <label class="campo">Primeira tecla <select id="primeira"></select></label>
+    </section>
+    <section>
+      <h2>Tela</h2>
+      <label class="campo">Nomes das notas <select id="nomes"><option value="do">Dó, Ré, Mi</option><option value="c">C, D, E</option><option value="nao">Não mostrar</option></select></label>
+      <label class="campo">Zoom das notas <input id="espaco" type="range" min="50" max="400" step="10"></label>
+      <label class="marcar"><input id="verFundo" type="checkbox"> Mostrar as notas do fundo</label>
+    </section>
+    <section>
+      <h2>Compasso</h2>
+      <label class="campo">Fórmula <select id="formula"><option value="">Do arquivo</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select></label>
+      <div class="campo"><span>Primeiro tempo</span><span class="par"><button class="bt" data-batida="-1" aria-label="Adiantar uma batida">‹</button><output id="desloc">0</output><button class="bt" data-batida="1" aria-label="Atrasar uma batida">›</button></span></div>
+      <p id="notaGrade" class="nota"></p>
+    </section>
+    <section>
+      <h2>Banco de sons</h2>
+      <p id="nomeBanco" class="nota"></p>
+      <div class="linha-bt dois"><button id="trocarBanco" class="bt">Usar outro SoundFont</button><button id="bancoPadrao" class="bt" hidden>Voltar ao padrão</button></div>
+      <input id="arquivoBanco" type="file" accept=".sf2,.sf3,.dls" hidden>
+    </section>
+  </aside>
+
+  <section class="area">
+    <div class="trecho">
+      <canvas id="linha" aria-label="Linha do tempo: clique para ir a um ponto, arraste para escolher um trecho"></canvas>
+      <div class="repetir">
+        <label class="marcar"><input id="lacoLigado" type="checkbox"> Repetir</label>
+        <span>do compasso</span> <input id="lacoDe" type="number" min="1" aria-label="Do compasso"> <span>ao</span> <input id="lacoAte" type="number" min="1" aria-label="Ao compasso">
+      </div>
+    </div>
+    <div id="aviso" class="aviso" role="status" hidden></div>
+    <div class="moldura"><canvas id="palco"></canvas><div id="contagem" class="contagem" aria-hidden="true"></div></div>
+  </section>
+
+  <footer class="barra">
+    <div class="transporte">
+      <button id="inicioBt" class="bt icone" aria-label="Voltar ao início" title="Voltar ao início (Home)"><svg viewBox="0 0 20 20"><path d="M4 3h2.5v14H4zM17 3v14L7.5 10z"/></svg></button>
+      <button id="tocar" class="tocar" aria-label="Tocar" title="Tocar ou pausar (espaço)"><svg viewBox="0 0 20 20"><path id="icone" d="M5 2.5v15l12.5-7.5z"/></svg></button>
+      <div class="tempo"><output id="relogio">0:00</output><span id="compassoAtual"></span></div>
+    </div>
+    <fieldset><legend>Praticar</legend>
+      <div class="segmento" id="praticar"><button data-v="D">Mão direita</button><button data-v="E">Mão esquerda</button><button data-v="DE">As duas</button><button data-v="">Só ouvir</button></div>
+    </fieldset>
+    <label class="campo-barra" id="campoSom">Som do que você toca <select id="somMao"><option value="1">Normal</option><option value="0.35">Baixo</option><option value="0">Sem som</option></select></label>
+    <label class="campo-barra largo"><span>Velocidade <output id="velTexto"></output></span><input id="velocidade" type="range" min="25" max="150" step="5"></label>
+    <div class="marcas">
+      <label class="marcar"><input id="metronomo" type="checkbox"> Metrônomo</label>
+      <label class="marcar"><input id="contar" type="checkbox"> Contar antes</label>
+    </div>
+    <label class="campo-barra"><span>Volume</span><input id="volume" type="range" min="0" max="1.5" step="0.05"></label>
+  </footer>
+</main>
+
+<dialog id="dialogo">
+  <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
+  <h2>Como usar o Fole</h2>
+  <dl>
+    <dt>Aprender em outro tom</dt><dd>Clique na tecla do tom desejado. Teclas apagadas são tons em que alguma nota fica fora do seu teclado.</dd>
+    <dt>Escolher as mãos</dt><dd>Em cada parte, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>
+    <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu teclado, deixe o som da sua mão em “Sem som”.</dd>
+    <dt>Repetir um trecho</dt><dd>Arraste sobre a linha do tempo ou digite os compassos.</dd>
+  </dl>
+  <h3>Atalhos</h3>
+  <table><tbody>
+    <tr><td><kbd>Espaço</kbd></td><td>Tocar ou pausar</td></tr><tr><td><kbd>Home</kbd></td><td>Voltar ao início</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Compasso anterior ou próximo</td></tr><tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Subir ou descer um semitom</td></tr>
+    <tr><td><kbd>L</kbd></td><td>Ligar ou desligar a repetição</td></tr><tr><td><kbd>M</kbd></td><td>Ligar ou desligar o metrônomo</td></tr>
+  </tbody></table>
+  <p class="nota">Versão /*VERSAO*/. Suas músicas e ajustes ficam só neste navegador.</p>
+</dialog>
+<div id="recado" class="recado" role="alert" hidden></div>
+<script type="text/plain" id="dadosSom">/*BANCO*/</script>
+<script type="text/plain" id="dadosMotor">/*WORKLET*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>
