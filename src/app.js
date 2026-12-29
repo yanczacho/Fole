@@ -6,6 +6,7 @@ import * as M from "./musica.js";
 import { Motor, Som } from "./motor.js";
 import { desenharLinha, ehPreta, aplicarTema } from "./tela.js";
 import { criarFoleInicio, criarFoleMenu, abrirFole } from "./fole.js";
+import { ultimaNota, TEMPO } from "./vinheta.js";
 import { desenharPista } from "./pistas.js";
 import { TEMAS } from "./temas.js";
 import { INSTRUMENTOS } from "./mecanica.js";
@@ -23,7 +24,7 @@ const som = new Som(), motores = [new Motor(som), new Motor(som)];
 const VISTA = { pista: true, partitura: true, tablatura: false, corte: 0.46 };
 const PADRAO = {
   teclas: 61, primeira: 36, nomes: "do", espaco: 150, verFundo: false, volume: 0.8, metronomo: false, contar: true, somMao: 1,
-  tema: "garrafa", menu: true, sinc: 0, baixos: 80, escola: 4, ampliar: false, dedos: true, fole: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
+  tema: "garrafa", menu: true, sinc: 0, baixos: 80, escola: 4, ampliar: false, dedos: true, fole: true, somFole: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
   aprender: { instr: "teclado", cat: "escalas", nivel: 0 }, recente: null,
 };
 const TAMANHOS = [[25, "2 oitavas (25 teclas)"], [37, "3 oitavas (37 teclas)"], [49, "4 oitavas (49 teclas)"], [61, "5 oitavas (61 teclas)"], [73, "6 oitavas (73 teclas)"], [76, "6 oitavas e meia (76 teclas)"], [88, "7 oitavas e meia (88 teclas)"]];
@@ -495,7 +496,7 @@ function mostrarInstrumento() {
   $("notaBaixos").textContent = prefs.baixos === 80 ? "37 teclas e 5 fileiras de baixos: contrabaixo, baixo, maior, menor e sétima." : "41 teclas e 6 fileiras de baixos: contrabaixo, baixo, maior, menor, sétima e diminuto.";
 }
 function mostrarPrefs() {
-  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("foleVivo").checked = prefs.fole; $("zoomFolha").value = prefs.zoomFolha; $("sinc").value = prefs.sinc; $("tema").value = prefs.tema;
+  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("foleVivo").checked = prefs.fole; mostrarSomFole(); $("zoomFolha").value = prefs.zoomFolha; $("sinc").value = prefs.sinc; $("tema").value = prefs.tema;
   $("volume").value = prefs.volume; $("metronomo").checked = prefs.metronomo; $("contar").checked = prefs.contar; $("somMao").value = String(prefs.somMao);
   $("modo").value = prefs.modo; $("divisao").hidden = $("trocarLados").hidden = !dois(); for (const b of $("divisao").children) b.setAttribute("aria-pressed", String(b.dataset.v === prefs.divisao));
   document.body.classList.toggle("menu-fechado", !prefs.menu); $("recolher").textContent = prefs.menu ? "Recolher menu" : "Abrir menu"; $("recolher").setAttribute("aria-expanded", String(prefs.menu)); $("recolher").title = "Tecla B";
@@ -510,15 +511,42 @@ function usarTema(id) { prefs.tema = TEMAS[id] ? id : "garrafa"; aplicarTema(pre
 const abrirSeletor = () => $("arquivo").click();
 $("abrir").onclick = $("abrir2").onclick = abrirSeletor;
 $("arquivo").onchange = e => { receberArquivos([...e.target.files]); e.target.value = ""; };
-$("irInicio").onclick = () => { if (tela !== "inicio") foleInicio.fechar(); irPara("inicio"); };
-let acabarFole = null;
-/** Vai para Treinar ou Aprender com o fole abrindo e fechando. Sem movimento, a tela muda na hora. */
-function irComFole(destino) {
-  acabarFole?.(); acabarFole = null; if (destino === tela || parado.matches) return irPara(destino);
-  const r = tela === "inicio" && $("foleInicio").offsetParent ? foleInicio.retangulo() : null, m = tela === "estudio" && $("foleMenu").offsetParent && $("foleMenu").getBoundingClientRect(), W = innerWidth, y0 = document.querySelector(".topo").getBoundingClientRect().bottom;
-  $("foleTela").style.top = y0 + "px"; $("foleTela").style.height = innerHeight - y0 + "px"; abrindo = true;
-  acabarFole = abrirFole($("foleTela"), { de: r ?? (m ? { x0: m.left, x1: m.left + 15, y0: m.top, y1: m.bottom } : destino === "aprender" ? { x0: W - 15, x1: W, y0, y1: innerHeight } : { x0: 0, x1: 15, y0, y1: innerHeight }), lado: destino === "treinar" ? "d" : "e", trocar: () => { abrindo = false; irPara(destino); }, aoAbrir: r && ((a, b) => foleInicio.empurrar(a, b)) });
+let acabarFole = null, tocouFole = false;
+/** Toca uma frase do fole, se o som dele estiver ligado. */
+function tocarFole(nome) { tocouFole = true; if (prefs.somFole) som.vinheta(nome); }
+/** Lugar de onde o fole sai: entre as portas, ao lado do menu ou no canto em que ficou guardado. */
+function origemDoFole() {
+  if (tela === "inicio" && $("foleInicio").offsetParent) return foleInicio.retangulo();
+  const y0 = document.querySelector(".topo").getBoundingClientRect().bottom, m = tela === "estudio" && $("foleMenu").offsetParent && $("foleMenu").getBoundingClientRect();
+  if (m) return { x0: m.left, x1: m.left + 15, y0: m.top, y1: m.bottom };
+  return tela === "treinar" ? { x0: innerWidth - 15, x1: innerWidth, y0, y1: innerHeight } : { x0: 0, x1: 15, y0, y1: innerHeight };
 }
+/** Põe a tela do fole abaixo do topo ou, para sair, sobre a janela inteira. */
+function posicionarFole(tudo) { const y = tudo ? 0 : document.querySelector(".topo").getBoundingClientRect().bottom; $("foleTela").style.top = y + "px"; $("foleTela").style.height = innerHeight - y + "px"; }
+/**
+ * Troca de tela com o fole e a frase dele. Entrar num módulo toca Mi, Mi, Lá; voltar ao início toca Si, Si, Mi.
+ * Sem movimento, a tela muda na hora e só o som acompanha.
+ */
+function irComFole(destino) {
+  if (destino === tela && !abrindo) return irPara(destino); acabarFole?.(); acabarFole = null; if (destino === tela) return;
+  const volta = destino === "inicio", frase = volta ? "final" : "abertura", marca = ultimaNota(frase), portas = tela === "inicio" || volta; som.pausarTudo(); botaoTocar(); tocarFole(frase);
+  if (parado.matches) { foleInicio.assentar(); return irPara(destino); }
+  const de = origemDoFole(); posicionarFole(); abrindo = true;
+  acabarFole = abrirFole($("foleTela"), {
+    de, ida: volta ? marca / 2 : marca, volta: volta ? marca / 2 : 420, lado: destino === "treinar" ? "d" : "e", trocar: () => { if (volta) foleInicio.assentar(); irPara(destino); },
+    ate: () => volta && $("foleInicio").offsetParent ? foleInicio.retangulo() : null, aoMover: portas && ((a, b) => tela === "inicio" && $("foleInicio").offsetParent && foleInicio.empurrar(a, b)), aoAcabar: () => { abrindo = false; if (tela === "inicio") foleInicio.desenhar(performance.now(), true); },
+  });
+}
+/** Encerra: o fole cobre a janela com Si, Si, Mi e a aba se fecha. Se o navegador não deixar, aparece a despedida. */
+function sair() {
+  acabarFole?.(); som.pausarTudo(); botaoTocar(); guardarPrefs(); tocarFole("final"); const de = origemDoFole(); posicionarFole(true); abrindo = true;
+  const fim = ultimaNota("final"), espera = prefs.somFole ? fim + TEMPO * 1000 + 350 : fim;
+  if (parado.matches) $("despedida").hidden = false; else acabarFole = abrirFole($("foleTela"), { de, ida: fim, volta: 0, ficar: true, aoMover: (a, b) => tela === "inicio" && $("foleInicio").offsetParent && foleInicio.empurrar(a, b) });
+  setTimeout(() => { window.close(); setTimeout(() => { $("despedida").hidden = false; $("foleTela").hidden = true; $("reabrir").focus(); }, 250); }, espera);
+}
+$("irInicio").onclick = () => irComFole("inicio");
+$("sair").onclick = sair;
+$("reabrir").onclick = () => { $("despedida").hidden = true; abrindo = false; foleInicio.fechar(); irPara("inicio"); tocarFole("abertura"); };
 document.querySelectorAll("[data-ir]").forEach(b => (b.onclick = () => irComFole(b.dataset.ir)));
 $("recente").onclick = abrirRecente; $("verLista").onclick = () => irPara("aprender");
 $("exAnterior").onclick = () => vizinha(-1); $("exProximo").onclick = () => vizinha(1);
@@ -562,6 +590,10 @@ $("espaco").oninput = e => { prefs.espaco = +e.target.value; guardarPrefs(); };
 $("zoomFolha").oninput = e => { prefs.zoomFolha = +e.target.value; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
 $("sinc").onchange = e => { prefs.sinc = Math.max(-300, Math.min(300, Math.round(+e.target.value || 0))); som.ajuste = prefs.sinc / 1000; mostrarPrefs(); guardarPrefs(); };
 $("dedos").onchange = e => { prefs.dedos = e.target.checked; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
+/** Mostra se o som do fole está ligado, no rodapé das telas e no painel. */
+function mostrarSomFole() { $("somFole").checked = prefs.somFole; $("somFoleBt").textContent = `Som do fole ${prefs.somFole ? "ligado" : "desligado"}`; $("somFoleBt").setAttribute("aria-pressed", prefs.somFole); }
+function mudarSomFole(v) { prefs.somFole = v; mostrarSomFole(); guardarPrefs(); if (v) tocarFole("abertura"); else tocouFole = true; }
+$("somFole").onchange = e => mudarSomFole(e.target.checked); $("somFoleBt").onclick = () => mudarSomFole(!prefs.somFole);
 $("foleVivo").onchange = e => { prefs.fole = e.target.checked; guardarPrefs(); };
 $("verFundo").onchange = e => { prefs.verFundo = e.target.checked; recompor(); guardarPrefs(); };
 $("formula").onchange = e => { S().cfg.formula = e.target.value; recompor(); guardar(); };
@@ -676,12 +708,16 @@ async function iniciar() {
   const g = await G.ler("preferencias"); prefs = { ...structuredClone(PADRAO), ...g }; prefs.vistas = prefs.vistas.map(v => ({ ...VISTA, ...v })); if (prefs.modo === "separados" || !["um", "juntos", "comparar"].includes(prefs.modo)) prefs.modo = "um";
   usarTema(prefs.tema); mostrarPrefs(); mostrarInstrumento(); mostrarBanco(); motores[0].metronomo = prefs.metronomo; som.volume = prefs.volume; som.ajuste = prefs.sinc / 1000;
   $("tocar").disabled = true; montarPaineis(); irPara("inicio"); requestAnimationFrame(quadro);
+  try { await som.carregarVinhetas({ abertura: base64("dadosAbertura"), final: base64("dadosFinal") }); } catch (e) { console.error(e); }
+  // O navegador costuma segurar o som até o primeiro clique ou tecla; nesse caso a abertura toca nesse momento.
+  const abertura = () => { if (tocouFole || tela !== "inicio" || abrindo || document.querySelector("dialog[open]")) { tocouFole = true; return; } foleInicio.fechar(); tocarFole("abertura"); };
+  const gesto = () => { removeEventListener("click", gesto); removeEventListener("keydown", gesto); setTimeout(abertura); }; addEventListener("click", gesto); addEventListener("keydown", gesto);
   try {
     await new Promise(r => setTimeout(r, 30));
     await som.iniciar($("dadosMotor").textContent.trim(), await descompactarBanco(base64("dadosSom").buffer));
     for (const p of junto() ? [paineis[0]] : paineis) if (p.musica) canaisDoMotor(p); if (S().musica) montarPartes();
     const b = await G.ler("banco"); if (b) await usarBanco(Object.assign(b.blob, { name: b.nome }), false);
-    $("tocar").disabled = false;
+    $("tocar").disabled = false; if (som.ctx.state === "running") gesto();
   } catch (e) { console.error(e); avisar("O som não iniciou. Abra o arquivo no Chrome ou no Edge atualizado."); }
 }
 iniciar();

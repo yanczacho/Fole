@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 tags: [fole, midi, código]
 ---
 
@@ -55,8 +55,13 @@ Programa principal: liga as telas, os ajustes de cada música, os dois painéis 
 | `montarPartes` | Monta a lista de partes com mão, instrumento, volume e oitava. |
 | `mostrarTudo` | Atualiza todos os controles da tela com a música e as preferências atuais. |
 | `mostrarPeca` | Mostra título, autor e dica do exercício ou da música do módulo Aprender. |
-| `irComFole` | Vai para Treinar ou Aprender com o fole abrindo e fechando. Sem movimento, a tela muda na hora. |
+| `tocarFole` | Toca uma frase do fole, se o som dele estiver ligado. |
+| `origemDoFole` | Lugar de onde o fole sai: entre as portas, ao lado do menu ou no canto em que ficou guardado. |
+| `posicionarFole` | Põe a tela do fole abaixo do topo ou, para sair, sobre a janela inteira. |
+| `irComFole` | Troca de tela com o fole e a frase dele. Entrar num módulo toca Mi, Mi, Lá; voltar ao início toca Si, Si, Mi. Sem movimento, a tela muda na hora e só o som acompanha. |
+| `sair` | Encerra: o fole cobre a janela com Si, Si, Mi e a aba se fecha. Se o navegador não deixar, aparece a despedida. |
 | `escolherTom` | Escolhe o tom por letra e acidente, na oitava mais próxima do original. |
+| `mostrarSomFole` | Mostra se o som do fole está ligado, no rodapé das telas e no painel. |
 | `mudarVelocidade` | Muda a velocidade, em porcentagem do andamento original, entre 10% e 300%. |
 | `mudarBpm` | Muda a velocidade em bpm. O número original arredondado vale como 100% exato. |
 | `usarBanco` | Troca o banco de sons por um SoundFont do usuário e guarda para as próximas vezes. |
@@ -145,6 +150,9 @@ Motor de som: agenda as notas no sintetizador SoundFont e mantém a posição da
 | Função | O que faz |
 |---|---|
 | `atraso` | Tempo entre o cálculo do som e ele sair na caixa: limitador, placa de som e o ajuste fino do usuário, em segundos. |
+| `preparar` | Cria a saída de áudio, que serve às frases do fole antes de o banco de sons ficar pronto. |
+| `carregarVinhetas` | Guarda as frases curtas do fole. frases: { nome: Uint8Array em Ogg Opus }. |
+| `vinheta` | Toca uma frase do fole; a anterior, se ainda soar, some depressa. Se o navegador ainda segura o som, ela sai assim que ele liberar. |
 | `iniciar` | Prepara o áudio e carrega o banco de sons padrão. |
 | `carregarBancoExtra` | Põe outro SoundFont na frente do padrão; instrumentos que faltarem nele continuam vindo do padrão. |
 | `removerBancoExtra` | Volta a usar só o banco de sons padrão. |
@@ -242,10 +250,21 @@ O fole do acordeon: respira no início, acompanha os compassos no treino e abre 
 | `criarFoleInicio` | Fole do início: liga as duas portas e as afasta e aproxima. |
 | `retangulo` | Posição atual do fole na janela, de onde sai a troca de tela. |
 | `fechar` | Recomeça com o fole fechado, para ele abrir ao entrar no início. |
+| `assentar` | Fica logo na posição de repouso, para receber o fole da troca de tela. |
 | `empurrar` | Empurra as portas para que encostem nas pontas dadas. |
 | `criarFoleMenu` | Fole entre o menu e o palco: respira parado e, tocando, abre num compasso e fecha no outro, como na mão do acordeonista. |
 | `desenhar` | compasso: número do compasso e fração já tocada, ou null com a música parada. |
-| `abrirFole` | Troca de tela: o fole abre do lugar onde está até cobrir a janela, a tela muda por baixo e ele fecha para um dos lados. de: retângulo de partida; lado: "e" ou "d", onde ele termina; trocar: muda a tela; aoAbrir: recebe as pontas a cada quadro. |
+| `abrirFole` | Troca de tela: o fole abre do lugar onde está até cobrir a janela, a tela muda por baixo e ele se fecha. de: retângulo de partida; ida e volta: duração em ms; trocar: muda a tela; aoAcabar: roda no fim. lado: "e" ou "d", o canto em que termina. ate: função que dá o retângulo final, quando ele termina no meio do início. ficar: não fecha. aoMover recebe as pontas a cada quadro, na ida e na volta. |
+
+## src/vinheta.js
+
+Frases curtas de acordeon que acompanham o fole: Mi, Mi, Lá ao abrir e Si, Si, Mi ao terminar.
+
+| Função | O que faz |
+|---|---|
+| `TEMPO` | Duração de um tempo, em segundos (126 bpm). |
+| `FRASES` | n: nota MIDI; t: duração em tempos; v: força. forca: expressão do fole no começo e no fim da frase. |
+| `ultimaNota` | Momento, em milissegundos, em que começa a última nota de uma frase: é quando o fole muda de sentido ou se fecha. |
 
 ## src/mecanica.js
 

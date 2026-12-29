@@ -228,6 +228,10 @@ legend{margin-bottom:3px}
 
 .versao{position:fixed;left:16px;bottom:10px;z-index:7;font-size:14px;color:var(--claro2);pointer-events:none}
 [data-tela=estudio] .versao{bottom:2px;font-size:11.5px;line-height:1.2;color:var(--tinta2)}
+.versao button{pointer-events:auto;margin-left:10px;border:0;background:none;padding:2px 0;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.versao button:hover{color:var(--claro)}
+[data-tela=estudio] .versao button{display:none}
+.despedida{position:fixed;inset:0;z-index:30;background:var(--fundo);color:var(--claro);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 max(24px,calc(50vw - 260px));border-top:5px solid var(--feltro)}
+.despedida h2{font-size:38px;font-weight:800;letter-spacing:-.015em}.despedida p{font-size:18px;color:var(--claro2);max-width:44ch;margin-bottom:8px}
 dialog{border:0;border-top:5px solid var(--feltro);border-radius:var(--r3);padding:26px 30px;max-width:640px;background:var(--campo);color:var(--tinta)}
 dialog::backdrop{background:rgba(6,14,14,.7)}
 dialog h2{font-size:26px;font-weight:800}dialog h3{font-size:18px;margin:16px 0 6px}

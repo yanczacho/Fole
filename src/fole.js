@@ -42,18 +42,20 @@ const impulso = t => t * t * (2.4 * t - 1.4);
 
 /** Fole do início: liga as duas portas e as afasta e aproxima. */
 export function criarFoleInicio(canvas, portas) {
-  const BASE = 60; let nasceu = null, vao = BASE;
+  const BASE = 60; let nasceu = null, vao = BASE, assentou = -1e9;
   return {
     /** Posição atual do fole na janela, de onde sai a troca de tela. */
     retangulo() { const r = canvas.getBoundingClientRect(), c = r.left + r.width / 2; return { x0: c - vao / 2, x1: c + vao / 2, y0: r.top + 10, y1: r.bottom - 10 }; },
     /** Recomeça com o fole fechado, para ele abrir ao entrar no início. */
     fechar() { nasceu = null; },
+    /** Fica logo na posição de repouso, para receber o fole da troca de tela. */
+    assentar() { nasceu = -1e9; assentou = null; vao = BASE; },
     /** Empurra as portas para que encostem nas pontas dadas. */
     empurrar(x0, x1) { canvas.style.visibility = "hidden"; const r = canvas.getBoundingClientRect(), c = r.left + r.width / 2; portas[0].style.transform = `translateX(${Math.min(0, x0 - (c - BASE / 2))}px)`; portas[1].style.transform = `translateX(${Math.max(0, x1 - (c + BASE / 2))}px)`; },
     desenhar(agora, vivo) {
       if (!canvas.offsetParent) { for (const p of portas) if (p.style.transform) p.style.transform = ""; return; }
-      canvas.style.visibility = ""; nasceu ??= agora; const seg = agora / 1000, ent = vivo ? suave(Math.min(1, (agora - nasceu) / 750)) : 1;
-      vao = vivo ? 16 + (BASE + respiro(seg) * 9 - 16) * ent : BASE; const d = (vao - BASE) / 2;
+      canvas.style.visibility = ""; nasceu ??= agora; assentou ??= agora; const seg = agora / 1000, ent = vivo ? suave(Math.min(1, (agora - nasceu) / 750)) : 1;
+      vao = vivo ? 16 + (BASE + respiro(seg) * 9 * suave(Math.min(1, (agora - assentou) / 1500)) - 16) * ent : BASE; const d = (vao - BASE) / 2;
       portas[0].style.transform = d ? `translateX(${-d}px)` : ""; portas[1].style.transform = d ? `translateX(${d}px)` : "";
       const { g, w, h } = ajustarTela(canvas); g.clearRect(0, 0, w, h); desenharFole(g, (w - vao) / 2, (w + vao) / 2, 10, h - 10, { onda: vivo ? respiro(seg + 1.4) : 0 });
     },
@@ -75,20 +77,26 @@ export function criarFoleMenu(canvas) {
 }
 
 /**
- * Troca de tela: o fole abre do lugar onde está até cobrir a janela, a tela muda por baixo e ele fecha para um dos lados.
- * de: retângulo de partida; lado: "e" ou "d", onde ele termina; trocar: muda a tela; aoAbrir: recebe as pontas a cada quadro.
+ * Troca de tela: o fole abre do lugar onde está até cobrir a janela, a tela muda por baixo e ele se fecha.
+ * de: retângulo de partida; ida e volta: duração em ms; trocar: muda a tela; aoAcabar: roda no fim.
+ * lado: "e" ou "d", o canto em que termina. ate: função que dá o retângulo final, quando ele termina no meio do início. ficar: não fecha.
+ * aoMover recebe as pontas a cada quadro, na ida e na volta.
  */
-export function abrirFole(canvas, { de, lado, trocar, aoAbrir }) {
-  canvas.hidden = false; const IDA = 380, VOLTA = 380, W = innerWidth, topo = canvas.getBoundingClientRect().top; let ini = null, trocou = false, fim = false;
-  const mudar = () => { if (!trocou) { trocou = true; trocar(); } };
-  const acabar = () => { if (fim) return; fim = true; mudar(); canvas.hidden = true; };
+export function abrirFole(canvas, { de, ida, volta, lado, ate, ficar, trocar, aoMover, aoAcabar }) {
+  canvas.hidden = false; const W = innerWidth, topo = canvas.getBoundingClientRect().top; let ini = null, trocou = false, fim = false, alvo = null;
+  const mudar = () => { if (!trocou) { trocou = true; trocar?.(); alvo = ate?.() ?? null; } };
+  const acabar = () => { if (fim) return; fim = true; mudar(); if (!ficar) canvas.hidden = true; aoAcabar?.(); };
   const passo = agora => {
     if (fim) return; ini ??= agora; const t = agora - ini, { g, w, h } = ajustarTela(canvas); g.clearRect(0, 0, w, h);
-    let x0, x1, y0 = 0, y1 = h;
-    if (t < IDA) { const k = impulso(t / IDA), q = Math.max(0, k); const aperto = k < 0 ? Math.min(-k * 160, (de.x1 - de.x0) * 0.32) : 0; x0 = de.x0 * (1 - q) + aperto; x1 = de.x1 + (W - de.x1) * q - aperto; y0 = (de.y0 - topo) * (1 - q); y1 = (de.y1 - topo) + (h - (de.y1 - topo)) * q; aoAbrir?.(x0, x1); }
-    else { mudar(); const k = suave(Math.min(1, (t - IDA) / VOLTA)); x0 = lado === "d" ? W * k : 0; x1 = lado === "d" ? W : W * (1 - k); if (k >= 1) return acabar(); }
+    let x0 = 0, x1 = W, y0 = 0, y1 = h;
+    if (t < ida) { const k = impulso(t / ida), q = Math.max(0, k), aperto = k < 0 ? Math.min(-k * 160, (de.x1 - de.x0) * 0.32) : 0; x0 = de.x0 * (1 - q) + aperto; x1 = de.x1 + (W - de.x1) * q - aperto; y0 = (de.y0 - topo) * (1 - q); y1 = (de.y1 - topo) + (h - (de.y1 - topo)) * q; aoMover?.(x0, x1); }
+    else {
+      mudar(); const k = ficar ? 0 : suave(Math.min(1, (t - ida) / volta));
+      if (alvo) { x0 = alvo.x0 * k; x1 = W - (W - alvo.x1) * k; y0 = (alvo.y0 - topo) * k; y1 = h - (h - (alvo.y1 - topo)) * k; aoMover?.(x0, x1); } else if (lado === "d") x0 = W * k; else x1 = W * (1 - k);
+      if (k >= 1 || ficar) { if (ficar) desenharFole(g, x0, x1, y0, y1); return acabar(); }
+    }
     desenharFole(g, x0, x1, y0, y1); requestAnimationFrame(passo);
   };
-  requestAnimationFrame(passo); setTimeout(acabar, IDA + VOLTA + 400); // garantia se a aba ficar em segundo plano
+  requestAnimationFrame(passo); setTimeout(acabar, ida + volta + 400); // garantia se a aba ficar em segundo plano
   return acabar;
 }

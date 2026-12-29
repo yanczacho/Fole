@@ -14,16 +14,30 @@ export class Som {
   /** Tempo entre o cálculo do som e ele sair na caixa: limitador, placa de som e o ajuste fino do usuário, em segundos. */
   atraso() { return 0.006 + Math.min(0.5, this.ctx.outputLatency || 0) + this.ajuste; }
 
+  /** Cria a saída de áudio, que serve às frases do fole antes de o banco de sons ficar pronto. */
+  preparar() {
+    if (this.ctx) return; this.ctx = new AudioContext({ latencyHint: "interactive" });
+    this.limite = this.ctx.createDynamicsCompressor(); this.limite.threshold.value = -3; this.limite.ratio.value = 12; this.limite.attack.value = 0.003; this.limite.release.value = 0.15; this.limite.connect(this.ctx.destination);
+  }
+
+  /** Guarda as frases curtas do fole. frases: { nome: Uint8Array em Ogg Opus }. */
+  async carregarVinhetas(frases) { this.preparar(); this.vinhetas = {}; for (const [n, b] of Object.entries(frases)) this.vinhetas[n] = await this.ctx.decodeAudioData(b.buffer); }
+
+  /** Toca uma frase do fole; a anterior, se ainda soar, some depressa. Se o navegador ainda segura o som, ela sai assim que ele liberar. */
+  vinheta(nome) {
+    const b = this.vinhetas?.[nome]; if (!b) return; const c = this.ctx; if (c.state === "suspended") c.resume(); const t = c.currentTime + 0.005;
+    if (this.frase) { const { f, g } = this.frase; g.gain.setTargetAtTime(0, t, 0.02); f.stop(t + 0.12); }
+    const f = c.createBufferSource(), g = c.createGain(); f.buffer = b; g.gain.value = Math.min(1, this.volume) * 0.18; f.connect(g).connect(this.limite); f.start(t); const eu = (this.frase = { f, g, nome }); f.onended = () => { if (this.frase === eu) this.frase = null; };
+  }
+
   /** Prepara o áudio e carrega o banco de sons padrão. */
   async iniciar(motorBase64, banco) {
-    this.ctx = new AudioContext({ latencyHint: "interactive" });
+    this.preparar();
     // Aberto como arquivo local, o navegador só aceita o módulo de áudio embutido em data:.
     await this.ctx.audioWorklet.addModule("data:text/javascript;base64," + motorBase64);
     this.synth = new WorkletSynthesizer(this.ctx);
     this.saida = this.ctx.createGain(); this.saida.gain.value = this.volume;
-    this.limite = this.ctx.createDynamicsCompressor();
-    this.limite.threshold.value = -3; this.limite.ratio.value = 12; this.limite.attack.value = 0.003; this.limite.release.value = 0.15;
-    this.synth.connect(this.saida); this.saida.connect(this.limite).connect(this.ctx.destination);
+    this.synth.connect(this.saida); this.saida.connect(this.limite);
     await this.synth.soundBankManager.addSoundBank(banco, "padrao");
     await this.synth.isReady;
     this.synth.midiChannels[CANAL_METRONOMO].setDrums(true);

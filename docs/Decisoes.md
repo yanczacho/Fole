@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -48,6 +48,9 @@ tags: [fole, midi]
 | 29/12/2026 | Fole em movimento e animado na troca de módulo | Pedido do autor | Você |
 | 29/12/2026 | Tocando, o fole muda de sentido a cada compasso | O movimento acompanha a música em vez de só enfeitar; pode ser desligado | Claude |
 | 29/12/2026 | `main` atualizada para a 1.1 | Pedido do autor | Você |
+| 29/12/2026 | Frases do fole: Mi, Mi, Lá ao abrir; Si, Si, Mi ao terminar | Pedido do autor | Você |
+| 29/12/2026 | Frases a 126 bpm, gravadas com o acordeon do banco e guardadas em 46 kB | Curtas o bastante para não atrasar o uso, e prontas antes de o banco de sons carregar | Claude |
+| 29/12/2026 | Botão Sair | O navegador não deixa tocar som quando a janela é fechada pelo X | Claude |
 | 29/12/2026 | Versão numerada 1.1.1, mesmo com função nova | Escolha do autor | Você |
 
 ## Componentes de terceiros

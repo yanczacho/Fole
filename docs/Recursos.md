@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -42,6 +42,8 @@ tags: [fole, midi]
 | Repetir trecho | Linha do tempo | Arraste sobre ela ou digite os compassos. | 1.0.0 |
 | Velocidade | Barra inferior | Digite as batidas por minuto ou arraste a barra. Ao lado aparece a porcentagem do original; clique nela para voltar a ele. Não muda o tom. | 1.0.0, só em bpm na 1.1.5 |
 | Fole em movimento | Painel, "Tela" | Liga ou desliga o movimento do fole durante o treino. | 1.1.5 |
+| Som do fole | Canto inferior esquerdo do início ou painel, "Tela" | Frases curtas de acordeon ao abrir, trocar de módulo, voltar ao início e sair. Segue o volume geral. | 1.1.6 |
+| Sair | Topo | Toca a finalização e fecha a aba. | 1.1.6 |
 | Versão do programa | Canto inferior esquerdo | Mostra a versão em uso. | 1.1.5 |
 | Metrônomo e contagem | Barra inferior | Seguem os compassos da música. A contagem recomeça do início do compasso. | 1.0.0 |
 | Compasso | Painel, "Compasso" | Troca a fórmula e move o primeiro tempo quando o arquivo está errado. | 1.0.0 |

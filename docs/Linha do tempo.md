@@ -1,7 +1,7 @@
 ---
 tipo: linha do tempo
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -26,6 +26,7 @@ tags: [fole, midi]
 | 29/12/2026 | Versão 1.1.4 | Dedos em todas as notas e visual refinado, com a mesma disposição. |
 | 29/12/2026 | Versão 1.1.5 | Velocidade só em bpm, fole em movimento e versão na tela. |
 | 29/12/2026 | `main` na 1.1 | O ramo principal do GitHub passou da 1.0.0 para a 1.1.5. |
+| 29/12/2026 | Versão 1.1.6 | Som do fole nas transições e botão Sair. |
 
 ## Planejado
 

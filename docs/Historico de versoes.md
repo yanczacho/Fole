@@ -1,12 +1,28 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.6 (29/12/2026)
+
+### Adicionado
+- **Som do fole**, com o acordeon do banco de sons. Ao abrir o programa e entrar em Treinar ou Aprender: Mi (1/2), Mi (1/2), Lá (1), crescendo. Ao voltar ao início ou sair: Si (1/2), Si (1), Mi (1).
+- Botão **Sair**, no topo: o fole cobre a janela, toca a finalização e a aba se fecha. Se o navegador não deixar fechar, aparece um aviso com a opção de abrir de novo.
+- "Som do fole", no canto inferior esquerdo do início e no painel "Tela", para ligar e desligar.
+
+### Alterado
+- Voltar ao início também tem o fole: ele cobre a tela e se fecha entre as duas portas.
+- O movimento do fole segue as notas: ele muda de sentido, ou termina de se fechar, quando a última nota começa.
+- Sair da tela de treino para a música antes da frase do fole.
+
+### Limites
+- O navegador costuma segurar qualquer som até o primeiro clique ou tecla. Nesse caso a abertura toca nesse momento.
+- Fechar pelo X da janela não toca a finalização, porque o navegador encerra a página na hora.
 
 ## 1.1.5 (29/12/2026)
 

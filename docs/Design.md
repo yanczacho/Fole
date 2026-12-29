@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.5
+versao: 1.1.6
 atualizado: 2026-12-29
 tags: [fole, design]
 ---
@@ -14,7 +14,7 @@ Regras visuais do Fole. Servem para que telas novas combinem com as atuais.
 
 A tela é um acordeon aberto. As duas portas do início são as caixas, ligadas pelas pregas do fole. Durante o treino, o fole liga o menu ao palco e fecha quando o menu é recolhido. É o único elemento decorativo; o resto fica discreto.
 
-O fole se mexe: respira devagar quando nada toca, muda de sentido a cada compasso durante a música e abre até cobrir a tela na troca entre Treinar e Aprender (cerca de 0,8 segundo).
+O fole se mexe: respira devagar quando nada toca, muda de sentido a cada compasso durante a música e abre até cobrir a tela na troca de tela. O movimento segue as frases tocadas: abre com Mi, Mi, Lá e se fecha com Si, Si, Mi.
 
 ## Cores do tema Garrafa
 

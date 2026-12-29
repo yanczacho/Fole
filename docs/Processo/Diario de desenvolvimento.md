@@ -9,6 +9,12 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.6
+
+- As frases são geradas por `tools/gerar-vinhetas.mjs`, a partir das notas em `src/vinheta.js`. Para mudar notas, tempos ou força, edite esse arquivo e rode o comando.
+- A saída de áudio do programa foi gravada nos testes para conferir as notas e comparar o volume com o de uma música.
+- Testado num Chrome aberto como num duplo clique: o som fica preso até o primeiro clique, e o botão Sair fecha a aba. Quando o endereço é aberto numa aba que já tinha outra página, o navegador não deixa fechar e aparece a despedida.
+
 ## 29/12/2026 – Versão 1.1.5
 
 - Criado `src/fole.js`, que desenha as pregas e cuida dos três movimentos: início, treino e troca de tela. O fole do início e o da troca têm o mesmo número de pregas, para um virar o outro sem salto.

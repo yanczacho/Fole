@@ -37,6 +37,7 @@ Estado: ✅ pronto · 🔄 em andamento · ⏳ planejado · ⛔ bloqueado
 | Botão "Outras escalas" (1.1.3) | ✅ |
 | Dedos em todas as notas e visual refinado (1.1.4) | ✅ |
 | Velocidade só em bpm, fole em movimento e versão na tela (1.1.5) | ✅ |
+| Som do fole e botão Sair (1.1.6) | ✅ |
 | Teste no PC do autor | 🔄 |
 
 ## 1.2 – Teclado conectado e pontuação (⛔ aguardando adaptador USB-MIDI)

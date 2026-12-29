@@ -9,7 +9,7 @@ tags: [fole, testes]
 
 ## Automáticos
 
-`npm test` roda 59 testes em oito arquivos: núcleo, mecânica dos instrumentos, exercícios e músicas, partitura, baixos, tons, escalas e digitação. Para incluir os MIDIs reais:
+`npm test` roda 61 testes em nove arquivos: núcleo, mecânica dos instrumentos, exercícios e músicas, partitura, baixos, tons, escalas, digitação e frases do fole. Para incluir os MIDIs reais:
 
 ```bash
 MIDIS="C:/caminho/dos/midis" npm test
@@ -34,6 +34,7 @@ MIDIS="C:/caminho/dos/midis" npm test
 | Terças | Fundamental e terça juntas em todos os níveis e todas cabem na mão no violão |
 | Outras escalas | Cada uma transforma maior, menor e dórico nas notas certas; as músicas continuam tocáveis |
 | Dedos | Toda nota das 1.485 peças tem dedo (uma em cada cinco também em outros dois tons); dedos diferentes e em ordem nos acordes; sem cruzamentos fora do polegar; resultado comparado com digitações conhecidas |
+| Frases do fole | Notas, tempos, crescendo e gravações |
 | Melodias conhecidas | Primeiras notas da Ode, do Minueto, de Für Elise e do Hanon nº 1 |
 
 ## Roteiro manual antes de cada versão
@@ -66,4 +67,6 @@ MIDIS="C:/caminho/dos/midis" npm test
 | 1.1.4 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 59 testes automáticos, 1.485 peças abertas no navegador, 144 verificações de opções, barra conferida em 31.140 posições e capturas nos seis temas |
 | 1.1.4 | 29/12/2026 | PC do usuário | Aberta e usada; ajustes pedidos entraram na 1.1.5 |
 | 1.1.5 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 59 testes automáticos, 1.485 peças abertas no navegador, 144 verificações de opções e 14 do fole e da velocidade |
-| 1.1.5 | – | PC do usuário | Pendente |
+| 1.1.5 | – | PC do usuário | Substituída pela 1.1.6 |
+| 1.1.6 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 61 testes automáticos, 1.485 peças abertas no navegador, 144 verificações de opções, 14 do fole e da velocidade e 13 do som do fole |
+| 1.1.6 | – | PC do usuário | Pendente |

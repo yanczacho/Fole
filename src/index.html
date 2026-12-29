@@ -18,6 +18,7 @@
   <label class="tema">Tema <select id="tema"></select></label>
   <button id="abrir" class="bt claro">Abrir MIDI</button>
   <button id="ajuda" class="bt liso">Ajuda</button>
+  <button id="sair" class="bt liso" title="Encerrar o Fole e fechar a aba">Sair</button>
   <input id="arquivo" type="file" accept=".mid,.midi,.kar,.rmi" multiple hidden>
 </header>
 
@@ -113,6 +114,7 @@
       <label class="marcar"><input id="dedos" type="checkbox"> Mostrar os dedos (número no círculo)</label>
       <label class="marcar"><input id="verFundo" type="checkbox"> Mostrar as notas do fundo</label>
       <label class="marcar"><input id="foleVivo" type="checkbox"> Fole em movimento</label>
+      <label class="marcar"><input id="somFole" type="checkbox"> Som do fole</label>
     </section>
     <section id="secCompasso">
       <h2>Compasso</h2>
@@ -170,7 +172,8 @@
 </main>
 
 <canvas id="foleTela" class="fole-tela" aria-hidden="true" hidden></canvas>
-<p class="versao">Versão /*VERSAO*/</p>
+<p class="versao">Versão /*VERSAO*/ <button id="somFoleBt"></button></p>
+<div id="despedida" class="despedida" role="alert" hidden><h2>O Fole foi encerrado</h2><p>Suas músicas e ajustes estão guardados. Você já pode fechar esta aba.</p><button id="reabrir" class="bt claro grande">Abrir de novo</button></div>
 
 <dialog id="dialogo">
   <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
@@ -184,6 +187,8 @@
     <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu instrumento, deixe o som da sua mão em “Sem som”.</dd>
     <dt>Dois instrumentos</dt><dd>“Dois juntos” serve para duas pessoas na mesma música, cada uma com sua parte. “Dois para comparar” mostra a mesma música em dois instrumentos. “Dois treinos separados” deixa cada lado com sua música e seu botão de tocar. Clique num lado para ajustá-lo.</dd>
     <dt>Velocidade</dt><dd>Digite as batidas por minuto (bpm) ou arraste a barra. Ao lado aparece quanto isso é do andamento original; clique ali para voltar a ele.</dd>
+    <dt>Som do fole</dt><dd>Mi, Mi, Lá ao entrar em Treinar ou Aprender; Si, Si, Mi ao voltar ao início ou sair. Para desligar, use “Som do fole”, no canto inferior esquerdo do início. O navegador pode segurar o som da abertura até o primeiro clique.</dd>
+    <dt>Sair</dt><dd>Use “Sair”, no topo, para ouvir a finalização. Pelo X da janela o navegador fecha na hora, sem som.</dd>
     <dt>Violão</dt><dd>O braço fica na horizontal, na ordem da tablatura: a corda Mi aguda em cima. As notas vêm da direita. A casa acesa é a que você toca agora, e o círculo vazio mostra a próxima.</dd>
     <dt>Repetir um trecho</dt><dd>Arraste sobre a linha do tempo ou digite os compassos.</dd>
   </dl>
@@ -199,6 +204,8 @@
 </dialog>
 <div id="recado" class="recado" role="alert" hidden></div>
 <script type="text/plain" id="dadosSom">/*BANCO*/</script>
+<script id="dadosAbertura" type="text/plain">/*ABERTURA*/</script>
+<script id="dadosFinal" type="text/plain">/*FINAL*/</script>
 <script type="text/plain" id="dadosMotor">/*WORKLET*/</script>
 <script>/*PROGRAMA*/</script>
 </body>
