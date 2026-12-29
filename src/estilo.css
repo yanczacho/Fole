@@ -155,7 +155,7 @@ body:not([data-tela=estudio]) .estudio{display:none}
 .folha.sozinha{flex:1;max-height:none}
 .sistema{margin-bottom:10px;cursor:pointer}
 .sistema svg{display:block;overflow:visible}
-.cursor-notacao{position:absolute;left:10px;top:0;width:3px;background:var(--acento);opacity:.75;border-radius:2px;pointer-events:none;z-index:2}
+.cursor-notacao{position:absolute;left:10px;top:0;width:18px;background:var(--cursor);opacity:.42;mix-blend-mode:multiply;border-radius:4px;pointer-events:none;z-index:2}
 .tab .l{stroke:var(--folhaLinha);stroke-width:1}.tab .b{stroke:var(--folhaTinta);stroke-width:1.2}
 .tab text,.tab rect{stroke:none}.tab text{font-family:"Sofia Sans Semi Condensed","Segoe UI",sans-serif;fill:var(--folhaTinta)}
 .tab .rot{font-size:12px;fill:var(--folhaTinta);opacity:.75}.tab .num{font-size:12px;opacity:.75}.tab .dedo{font-size:12.5px;font-weight:600;opacity:.85}

@@ -33,6 +33,7 @@ Estado: ✅ pronto · 🔄 em andamento · ⏳ planejado · ⛔ bloqueado
 | Menu recolhível e temas de cor | ✅ |
 | Violão na horizontal, tom em três cliques e bpm (1.1.1) | ✅ |
 | Treinos para os baixos do acordeon (1.1.1) | ✅ |
+| Tom pré-selecionado, sincronia da barra e terças refeitas (1.1.2) | ✅ |
 | Teste no PC do autor | 🔄 |
 
 ## 1.2 – Teclado conectado e pontuação (⛔ aguardando adaptador USB-MIDI)

@@ -12,7 +12,7 @@ export const TIPOS = { ...CATEGORIAS, musicas: "Músicas", ...BAIXOS };
 /** Assuntos de um instrumento. Os treinos de baixos só existem no acordeon. */
 export const tiposDe = instr => Object.fromEntries(Object.entries(TIPOS).filter(([k]) => instr === "acordeon" || !BAIXOS[k]));
 const TEXTOS = {
-  escalas: "Dedos soltos e tons na memória. Do Dó maior aos modos e escalas exóticas.", tercas: "Notas separadas por uma terça, melódicas e tocadas juntas.", sextas: "Notas separadas por uma sexta, o intervalo que mais aparece em duetos e valsas.",
+  escalas: "Dedos soltos e tons na memória. Do Dó maior aos modos e escalas exóticas.", tercas: "A fundamental sempre com a terça dela, em todos os níveis: primeiro devagar, depois em escalas inteiras.", sextas: "Notas separadas por uma sexta, o intervalo que mais aparece em duetos e valsas.",
   articulacao: { violao: "Independência dos dedos: cromatismos, ligados, alternância e saltos.", outros: "Os padrões de “O Pianista Virtuoso”, de Charles-Louis Hanon (1873), em ordem de dificuldade." },
   arpejos: { violao: "Dedilhados sobre acordes: p é polegar, i indicador, m médio e a anular.", outros: "Acordes tocados nota por nota, do trio de Dó às sétimas em várias oitavas." },
   bdig: "Só a mão esquerda: achar os botões pelo tato e usar os dedos 2, 3, 4 e 5.", besc: "Escalas nas fileiras de baixo e contrabaixo, das cinco notas aos ciclos de tons.", baco: "Baixo e acorde: valsa, marcha, habanera, 3-3-2 e sequências de acordes, até os compostos.",

@@ -1,12 +1,28 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.1
+versao: 1.1.2
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.2 (29/12/2026)
+
+### Corrigido
+- **Tom pré-selecionado:** nota, acidente e modo vêm marcados conforme o exercício. Antes, "Natural" vinha marcado em tudo.
+- **Tom errado na origem** em sequências que não começam no acorde de repouso (por exemplo, Ré menor, Sol com sétima e Dó, que é Dó maior), nas escalas pelos ciclos de tons e nos acordes compostos do acordeon.
+- **Som atrasado em relação à barra:** o relógio interno do sintetizador começava atrasado em relação ao do navegador, cerca de 0,1 segundo no teste. O atraso variava conforme o computador e existia desde a 1.0.0. Agora ele é acertado a cada bloco de áudio.
+- Nome "Contrabaixo" cortado quando partitura e tablatura aparecem juntas. A correção da 1.1.1 só valia para a tablatura sozinha.
+
+### Alterado
+- **Terças refeitas:** os 225 exercícios antigos (75 por instrumento) saíram. Nos novos, a fundamental soa junto com a terça dela, em todos os níveis. Os quatro primeiros do nível Iniciante tocam a fundamental, a terça e depois as duas juntas.
+- A barra da partitura e da tablatura virou uma faixa que fica sobre a nota que está soando e chega à próxima junto com o som.
+- "Natural" fica ativo só em escalas que não são maiores nem menores, como dórico e blues.
+
+### Adicionado
+- "Atrasar a barra (ms)", no painel "Tela": ajuste fino para quando o equipamento de som tem atraso próprio, como fone Bluetooth.
 
 ## 1.1.1 (29/12/2026)
 

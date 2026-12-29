@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.1
+versao: 1.1.2
 tags: [fole, midi, código]
 ---
 
@@ -22,6 +22,7 @@ Programa principal: liga as telas, os ajustes de cada música, os dois painéis 
 | `ajustesIniciais` | Cria os ajustes iniciais de uma música recém-aberta. |
 | `receberArquivos` | Recebe arquivos escolhidos ou arrastados, guarda todos e abre o primeiro. |
 | `abrirMusica` | Abre um MIDI no estúdio, no painel em foco, com os ajustes guardados. |
+| `chavePeca` | Nome dos ajustes guardados de uma peça. As terças foram refeitas na 1.1.2 e não herdam ajustes das antigas. |
 | `abrirPeca` | Abre um exercício ou uma música do módulo Aprender no painel em foco. |
 | `aoAbrir` | Passos comuns depois de abrir uma música. |
 | `papelDe` | O que o painel toca no modo Juntos: tudo, a melodia ou o acompanhamento. Exercícios são sempre tocados inteiros. |
@@ -136,6 +137,7 @@ Motor de som: agenda as notas no sintetizador SoundFont e mantém a posição da
 
 | Função | O que faz |
 |---|---|
+| `atraso` | Tempo entre o cálculo do som e ele sair na caixa: limitador, placa de som e o ajuste fino do usuário, em segundos. |
 | `iniciar` | Prepara o áudio e carrega o banco de sons padrão. |
 | `carregarBancoExtra` | Põe outro SoundFont na frente do padrão; instrumentos que faltarem nele continuam vindo do padrão. |
 | `removerBancoExtra` | Volta a usar só o banco de sons padrão. |
@@ -198,7 +200,9 @@ Partitura e tablatura: organiza as notas em figuras, desenha as pautas e as tabl
 | `prepararNotacao` | Prepara a partitura de uma parte: pautas, vozes e figuras de cada compasso. op: { instr, tom, ppq, escala, exata }. |
 | `linhasTab` | Altura do bloco de tablatura de cada instrumento e as linhas que ele usa. |
 | `montar` | Recebe a música preparada e divide em linhas que cabem na largura. op: { partitura, tablatura, instr, tom, nomes, baixos, dedos, zoom } |
-| `posicao` | Move o cursor para a posição atual e rola a página para a linha que está sendo tocada. |
+| `marcos` | Lista os momentos em que o cursor muda de lugar: cada ataque, e o começo dos compassos sem ataque. |
+| `xDoMarco` | Posição horizontal de um marco dentro da linha dele. |
+| `posicao` | Põe o cursor sobre a nota que está soando e rola a página para a linha dela. Ele fica parado na nota e desliza para a próxima logo antes do ataque, chegando junto com o som. veloc é a velocidade da música. |
 
 ## src/teoria.js
 
@@ -244,15 +248,18 @@ Exercícios do módulo Aprender: escalas, terças, sextas, articulação e arpej
 |---|---|
 | `HANON` | Exercícios 1 a 20 de Hanon (O Pianista Virtuoso, 1873): desenho subindo e descendo, em graus, e dedos originais. |
 | `desenho` | Desenho melódico: devolve a sequência de graus (ou pares de graus) de um exercício. |
+| `NOME_TERCA` | Nome dos desenhos nas terças, sempre com a fundamental e a terça dela. |
 | `encaixar` | Escolhe a oitava da tônica para o exercício caber na extensão do instrumento. |
 | `noTempo` | Coloca uma sequência de alturas no tempo, com o ritmo pedido, e termina numa nota longa no fim do compasso. |
 | `baixaria` | Acompanhamento da mão esquerda do acordeon: só baixos, ou baixo e acorde. |
+| `modoNoNome` | Diz se o nome da escala já informa o modo, como "pentatônica menor". Dórico, blues e outras têm modo próprio. |
 | `montarEscala` | Monta um exercício de escala, terça ou sexta. |
 | `dividir` | Divide um acorde longo em compassos, para o acompanhamento recomeçar a cada um. |
 | `montarHanon` | Monta um exercício de Hanon para teclado ou acordeon. |
 | `montarArticulacaoViolao` | Monta um exercício de articulação para violão, com corda, casa e dedo definidos. |
 | `desenhoArpejo` | Sequência de graus de um arpejo sobre as notas de um acorde. |
-| `montarArpejo` | Monta um arpejo para teclado ou acordeon. |
+| `TOM_DA_SEQUENCIA` | Tom das sequências que não começam no acorde de repouso. |
+| `tomDosAcordes` | Tom de uma sequência de acordes: o da tabela ou o do primeiro acorde. Diminutos, aumentados e suspensos não são maiores nem menores. |
 | `POSICOES` | Posições de acorde do violão: casas da 6ª à 1ª corda (x não toca) e corda do baixo. |
 | `montarArpejoViolao` | Monta um arpejo de mão direita para violão sobre posições de acorde. |
 | `listarExercicios` | Lista os títulos de uma categoria e nível, sem montar as notas de todos. |

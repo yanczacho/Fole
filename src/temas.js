@@ -1,6 +1,6 @@
 /** Temas de cor: cada um define as cores da interface (variáveis CSS) e as do desenho das pistas. */
 const tema = (nome, u, c) => ({
-  nome, ui: { fundo: u[0], palco: u[1], painel: u[2], painel2: u[3], campo: u[4], tinta: u[5], tinta2: u[6], borda: u[7], linha: u[8], claro: u[9], claro2: u[10], risco: u[11], acento: u[12], acentoTinta: u[13], folha: u[14], folhaTinta: u[15], folhaLinha: u[16], folhaD: u[17], folhaE: u[18], dir: c.D, esq: c.E, sobre: c.tinta, esquema: u[19] || "light" },
+  nome, ui: { fundo: u[0], palco: u[1], painel: u[2], painel2: u[3], campo: u[4], tinta: u[5], tinta2: u[6], borda: u[7], linha: u[8], claro: u[9], claro2: u[10], risco: u[11], acento: u[12], acentoTinta: u[13], folha: u[14], folhaTinta: u[15], folhaLinha: u[16], folhaD: u[17], cursor: c.cursorFolha || u[12], folhaE: u[18], dir: c.D, esq: c.E, sobre: c.tinta, esquema: u[19] || "light" },
   tela: { palco: u[1], raiaPreta: c.raia, linha: c.linha, linhaDo: c.linhaDo, compasso: c.compasso, texto: u[10], D: c.D, Dpreta: c.D2, E: c.E, Epreta: c.E2, F: c.F, tinta: c.tinta, alerta: c.alerta || "#ff6b4a", moldura: c.moldura, branca: c.branca || "#f3f6f3", preta: c.preta, rotulo: c.rotulo || "#5c7069", sombra: c.sombra, mini: c.mini, trecho: c.trecho, cursor: u[9], braco: c.braco, madeira: c.madeira || "#b98a55", traste: c.traste, corda: c.corda, botao: c.botao, botaoTinta: c.botaoTinta },
 });
 export const TEMAS = {

@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.1
+versao: 1.1.2
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -26,10 +26,11 @@ tags: [fole, midi]
 | Baixos: digitação, escalas e acordes | Aprender, Acordeon | 225 treinos só para a mão esquerda. | 1.1.1 |
 | Ampliar baixos | Acima da pista ou tecla A | Aumenta os botões e os números dos dedos. | 1.1.1 |
 | Dedo do baixo | Painel, "Meu instrumento" | 4 (anelar) ou 3 (médio) no baixo fundamental. Os outros dedos se ajustam. | 1.1.1 |
+| Atrasar a barra | Painel, "Tela" | Ajuste fino em milissegundos, para equipamentos com atraso no som. Valor positivo atrasa a barra; negativo adianta. | 1.1.2 |
 | Mostrar os dedos | Painel, "Tela" | Números dos dedos na pista e na partitura. | 1.1.0 |
 | Abrir músicas | Treinar, "Abrir MIDI" ou arrastar | Lê o arquivo, sugere tom e mãos e guarda na lista. Reabrir o mesmo arquivo recupera os ajustes, mesmo renomeado. | 1.0.0 |
 | Lista de músicas | Treinar | Mostra nome, tom atual e duração. "Remover" apaga só da lista. | 1.0.0 |
-| Tom em três cliques | Painel, "Tom" | Escolha a nota (C a B), o acidente e o modo. "Natural" mantém o modo em que a música foi escrita. | 1.1.1 |
+| Tom em três cliques | Painel, "Tom" | Escolha a nota (C a B), o acidente e o modo. "Natural" só fica ativo em escalas que não são maiores nem menores, como dórico e blues. | 1.1.1 |
 | Escolher o tom | Painel, "Tom" | Clique na tecla do tom. O ponto marca o original. Teclas apagadas têm notas fora do seu teclado. | 1.0.0 |
 | Mãos | Painel, "Mãos e instrumentos" | Direita, Esquerda, Dividir (a partir de uma tecla), Fundo ou Mudo, por parte. | 1.0.0 |
 | Instrumento, volume e oitava | Dentro de cada parte | Troca o som, ajusta o volume e muda a parte de oitava. | 1.0.0 |

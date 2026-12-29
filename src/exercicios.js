@@ -10,8 +10,8 @@ export const NIVEIS = ["Iniciante", "Fácil", "Intermediário", "Difícil", "Esp
 export const CATEGORIAS = { escalas: "Escalas", tercas: "Terças", sextas: "Sextas", articulacao: "Articulação", arpejos: "Arpejos" };
 const NOME_PT = { C: "Dó", D: "Ré", E: "Mi", F: "Fá", G: "Sol", A: "Lá", B: "Si" };
 export const nomeTonica = t => NOME_PT[t[0]] + (t[1] === "#" ? "♯" : t[1] === "b" ? "♭" : "");
-const RIT = { q: [1], e: [0.5], s: [0.25], t: [1 / 3], p: [0.75, 0.25], P: [0.25, 0.75], g: [0.5, 0.25, 0.25], G: [0.25, 0.25, 0.5], T: [1 / 6] };
-const NOME_RIT = { p: "ritmo pontuado", P: "ritmo pontuado invertido", g: "galope", G: "galope invertido", t: "tercinas", T: "sextinas" };
+const RIT = { h: [2], q: [1], e: [0.5], s: [0.25], t: [1 / 3], p: [0.75, 0.25], P: [0.25, 0.75], g: [0.5, 0.25, 0.25], G: [0.25, 0.25, 0.5], T: [1 / 6] };
+const NOME_RIT = { h: "mínimas", p: "ritmo pontuado", P: "ritmo pontuado invertido", g: "galope", G: "galope invertido", t: "tercinas", T: "sextinas" };
 
 /* ---------- Tabelas: tônica, escala, desenho e oitavas, ritmo, bpm ---------- */
 
@@ -23,14 +23,15 @@ const ESC = [
   `G alterada sd2 s 96|E enigmatica sd2 s 96|A napoMenor sd2 s 96|D napoMaior sd2 s 96|E persa sd2 s 96|C bizantina sd2 s 96|D bebopDor sd2 s 100|C cromatica g4-2 s 100|C maior ciclo1 s 92|A harm ciclo1 s 88|F# maior g4-2 s 100|Eb melod g4-2 s 92|G# harm g3-2 t 112|G dimST g4-2 s 96|C inteiros g3-2 t 112`,
 ].map(l => l.split("|"));
 
-// Terças e sextas: o mesmo desenho musical exige digitação diferente, por isso cada uma tem a sua tabela.
+// Terças: em todos os exercícios a fundamental soa junto com a terça dela (jun toca as duas separadas e depois juntas).
 const TER = [
-  `C maior queb5 q 60|G maior queb5 q 60|F maior queb5 q 60|C maior harm5 q 56|G maior harm5 q 56|F maior harm5 q 56|C maior queb1 q 66|G maior queb1 q 66|A menor queb1 q 66|D maior queb1 q 66|C maior harm1 q 60|G maior harm1 q 60|F maior harm1 q 60|D maior harm1 q 60|A menor harm1 q 60`,
-  `C maior queb1 e 72|G maior queb1 e 72|F maior queb1 e 72|D maior inv1 e 72|A maior inv1 e 72|E menor inv1 e 72|C maior alt1 e 72|A harm alt1 e 72|C maior rep1 e 72|G maior rep1 e 72|Bb maior harm1 q 76|A maior harm1 q 76|D menor harm1 q 76|G maior bord1 e 66|C maior frase1 e 72`,
-  `C maior queb2 e 96|D maior queb2 e 96|Bb maior alt2 e 96|E harm queb2 e 96|A melod queb2 e 96|G maior harm2 e 72|F maior harm2 e 72|D maior harm2 e 72|A harm harm2 e 72|C maior salto1 e 80|G maior salto1 e 80|F maior harm1 p 72|A maior bord1 e 84|D maior frase1 e 88|G maior hg3-1 t 66`,
-  `A maior queb2 s 66|E maior queb2 s 66|Ab maior alt2 s 66|C harm queb2 s 66|B menor inv2 s 66|E maior harm2 e 96|Bb maior harm2 e 96|Eb maior harm2 e 96|C cromatica crom3-1 e 76|C cromatica crom4-1 e 76|D maior hg3-2 t 80|G maior hg4-1 s 56|A maior harm2 g 72|E harm harm2 e 92|A maior frase1 s 56`,
-  `B maior queb2 s 88|Db maior queb2 s 88|F# maior alt2 s 88|G# harm queb2 s 84|G dimST queb2 s 84|D maior harm2 s 66|A maior harm2 s 66|Ab maior harm2 s 66|C cromatica crom3-2 s 60|C cromatica crom4-2 s 60|C maior hg4-2 s 66|E maior hg3-2 t 96|G maior ciclo1 e 96|B melod harm2 s 60|E maior frase1 s 66`,
+  `C maior jun5 q 60|G maior jun5 q 60|F maior jun5 q 60|A menor jun5 q 60|C maior harm5 h 76|G maior harm5 h 76|F maior harm5 h 76|C maior harm5 q 56|G maior harm5 q 56|A menor harm5 q 56|C maior harm1 q 56|G maior harm1 q 56|F maior harm1 q 56|D maior harm1 q 56|A menor harm1 q 56`,
+  `C maior rep1 e 66|G maior rep1 e 66|D maior rep1 e 66|A menor rep1 e 66|A maior harm1 q 76|E maior harm1 q 76|Bb maior harm1 q 76|Eb maior harm1 q 76|D menor harm1 q 76|E menor harm1 q 76|A harm harm1 q 69|C maior bord1 e 63|G maior bord1 e 63|F maior frase1 q 80|C maior salto1 q 72`,
+  `C maior harm2 e 72|G maior harm2 e 72|D maior harm2 e 72|F maior harm2 e 72|Bb maior harm2 e 72|A harm harm2 e 72|E harm harm2 e 72|D melod harm2 e 72|G maior salto1 e 76|D maior salto1 e 76|F maior harm1 p 72|A maior bord1 e 84|E maior frase1 e 84|C maior hg3-1 t 63|G maior hg4-1 e 84`,
+  `E maior harm2 e 100|Ab maior harm2 e 100|Db maior harm2 e 100|C harm harm2 e 96|F# harm harm2 e 96|B menor harm2 e 96|G melod harm2 e 96|A maior harm2 g 72|F maior harm2 P 84|D maior hg3-2 t 76|A maior hg4-1 s 54|E maior salto1 s 52|G maior bord1 s 56|C cromatica crom3-1 e 76|C cromatica crom4-1 e 76`,
+  `D maior harm2 s 66|A maior harm2 s 66|Eb maior harm2 s 66|B maior harm2 s 66|F# maior harm2 s 63|C harm harm2 s 63|G# harm harm2 s 60|B melod harm2 s 60|A cigana harm2 s 60|E maior frase1 s 66|C maior hg4-2 s 66|E maior hg3-2 t 96|C cromatica crom3-2 s 60|C cromatica crom4-2 s 60|G maior ciclo1 e 96`,
 ].map(l => l.split("|"));
+// Sextas: a digitação é diferente da das terças, por isso têm tabela própria.
 const SEX = [
   `C maior queb3 q 56|G maior queb3 q 56|F maior queb3 q 56|C maior harm3 q 52|G maior harm3 q 52|F maior harm3 q 52|C maior queb1 q 60|G maior queb1 q 60|D maior queb1 q 60|A menor queb1 q 60|C maior harm1 q 56|G maior harm1 q 56|F maior harm1 q 56|D maior harm1 q 56|E menor harm1 q 56`,
   `C maior queb1 e 66|G maior queb1 e 66|D maior queb1 e 66|F maior inv1 e 66|A maior inv1 e 66|E menor inv1 e 66|G maior alt1 e 66|A harm alt1 e 66|C maior rep1 e 66|D maior rep1 e 66|Bb maior harm1 q 72|A maior harm1 q 72|A menor harm1 q 72|C maior bord1 e 60|G maior frase1 e 66`,
@@ -107,6 +108,7 @@ function desenho(tipo, n, len, k) {
     case "queb": for (let i = 0; i < n; i++) s.push(i, i + k); for (let i = n; i > 0; i--) s.push(i + k, i); s.push(0); return s;
     case "inv": for (let i = 0; i < n; i++) s.push(i + k, i); for (let i = n; i > 0; i--) s.push(i, i + k); s.push(0); return s;
     case "alt": for (let i = 0; i <= n; i++) i % 2 ? s.push(i + k, i) : s.push(i, i + k); for (let i = n; i > 0; i--) i % 2 ? s.push(i, i + k) : s.push(i + k, i); s.push(0); return s;
+    case "jun": return [...sobe, ...desce.slice(1)].flatMap(i => [i, i + k, [i, i + k], [i, i + k]]);
     case "harm": return [...sobe, ...desce.slice(1)].map(i => [i, i + k]);
     case "rep": return [...sobe, ...desce.slice(1)].flatMap(i => [[i, i + k], [i, i + k]]);
     case "bord": ida(i => s.push([i, i + k], [i + 1, i + 1 + k], [i, i + k], [i + 1, i + 1 + k])); volta(i => s.push([i, i + k], [i - 1, i - 1 + k])); s.push([0, k]); return s;
@@ -121,9 +123,11 @@ const NOME_DESENHO = {
   sobe: "subindo", desce: "descendo", sd: "subindo e descendo", g3: "em grupos de três", g4: "em grupos de quatro", ciclo: "nos 12 tons, pelo ciclo das quintas",
   queb: "quebradas", inv: "quebradas, começando pela nota aguda", alt: "quebradas alternadas", harm: "simultâneas", rep: "repetidas", bord: "com bordadura", salto: "em saltos", hg3: "simultâneas em grupos de três", hg4: "simultâneas em grupos de quatro", frase: "em frase melódica", crom: "cromáticas",
 };
+/** Nome dos desenhos nas terças, sempre com a fundamental e a terça dela. */
+const NOME_TERCA = { jun: "fundamental, terça e as duas juntas", harm: "fundamental e terça juntas", rep: "fundamental e terça juntas, repetidas", bord: "fundamental e terça com bordadura", salto: "fundamental e terça em saltos", hg3: "fundamental e terça em grupos de três", hg4: "fundamental e terça em grupos de quatro", frase: "fundamental e terça em frase melódica" };
 const DICA = {
   escalas: ["Toque devagar e com o mesmo volume em todas as notas.", "Diga o nome das notas em voz alta enquanto toca.", "Pratique primeiro a 60% da velocidade e suba 5% por vez."],
-  tercas: ["As duas notas devem soar juntas, sem uma atrasar a outra.", "Ouça a nota de cima: ela é a melodia.", "Mantenha a mão no mesmo formato e mova o braço."],
+  tercas: ["A nota de baixo é a fundamental e a de cima é a terça dela. As duas soam juntas.", "Diga o nome da fundamental em voz alta e ouça a terça em cima.", "Mantenha a mão no mesmo formato e mova o braço."],
   sextas: ["Deixe a mão aberta e relaxada; não estique os dedos.", "Ouça a nota de cima: ela é a melodia.", "Se cansar, pare: sexta tocada com tensão atrapalha."],
   arpejos: ["Prepare o próximo dedo antes de soltar a nota.", "Ligue uma nota à outra, sem buracos.", "Acentue a primeira nota de cada grupo."],
 };
@@ -161,6 +165,9 @@ export function baixaria(cifras, compasso, nivel, op = {}) {
   return r;
 }
 
+/** Diz se o nome da escala já informa o modo, como "pentatônica menor". Dórico, blues e outras têm modo próprio. */
+export const modoNoNome = (nome, menor) => (menor ? /menor/ : /maior/).test(nome);
+
 const seg = o => o.map(x => (Array.isArray(x) ? x : [x]));
 
 /** Monta um exercício de escala, terça ou sexta. */
@@ -170,10 +177,10 @@ function montarEscala(cat, linha, instr, nivel, op) {
   let [, tipo, val] = /^(hg3|hg4|g3|g4|crom\d|[a-z]+?)-?(\d*)$/.exec(des), graus, kk = cat === "escalas" ? 0 : k, ivs = iv;
   let cromo = 0;
   if (tipo.startsWith("crom")) { kk = cromo = +tipo[4]; tipo = "harm"; }
-  const parcial = { sd5: 4, queb5: 3, harm5: 3, queb3: 3, harm3: 3 }[des];
+  const parcial = { sd5: 4, jun5: 2, harm5: 2, queb3: 3, harm3: 3 }[des];
   let oit = +val || 1;
   const I = INSTRUMENTOS[instr], max = instr === "acordeon" && op.baixos === 120 ? 93 : I.max, maos = instr === "teclado" ? (nivel === 0 ? (op.n % 3 === 2 ? "E" : "D") : "DE") : "D";
-  const min = instr === "teclado" ? (maos === "D" ? 48 : 36) : I.min, teto = instr === "teclado" ? 96 : max;
+  const min = instr === "teclado" ? (maos === "D" ? 48 : 36) : instr === "violao" && cat === "tercas" ? 43 : I.min, teto = instr === "teclado" ? 96 : max;
   let base = null, tons = [pc];
   if (tipo === "ciclo") tons = [...Array(12).keys()].map(i => mod(pc + (menor ? -1 : 1) * i * 5, 12));
   const n0 = () => parcial ?? len * oit;
@@ -197,6 +204,7 @@ function montarEscala(cat, linha, instr, nivel, op) {
       const g = x.v.g[i]; let dedo;
       if (instr === "teclado" && !kk) dedo = parcial ? (mao === "D" ? g + 1 : 5 - g) : dedos ? dedoDaEscala(esc, tn, mao, g, total) : undefined;
       if (instr === "acordeon" && !kk) dedo = parcial ? g + 1 : dedos ? dedoDaEscala(esc, tn, "D", g, total) : undefined;
+      if (instr !== "violao" && cat === "tercas" && parcial) dedo = mao === "D" ? g + 1 : 5 - g;
       notas.push({ t: x.t, d: x.d * 0.96, n: h - (mao === "E" && maos === "DE" ? 12 : 0), mao, dedo });
     }
     const terca = iv.includes(4) && !(iv.includes(3) && esc !== "cromatica") ? "" : iv.includes(3) ? "m" : "", temQuinta = iv.includes(7);
@@ -207,10 +215,11 @@ function montarEscala(cat, linha, instr, nivel, op) {
   const ritmo = NOME_RIT[rit] && !/^g3|^hg3/.test(des) ? `, ${NOME_RIT[rit]}` : "";
   const des2 = cromo ? "crom" : tipo, nomeTom = `${nomeTonica(ton)} ${nomeEsc}`;
   const oitavas = parcial ? "" : oit > 1 ? `, ${oit} oitavas` : "";
-  const titulo = tipo === "ciclo" ? `${cat === "escalas" ? `Escalas ${menor ? "menores harmônicas" : "maiores"}` : CATEGORIAS[cat] + " simultâneas"} nos 12 tons`
+  const titulo = tipo === "ciclo" ? `${cat === "escalas" ? `Escalas ${menor ? "menores harmônicas" : "maiores"}` : (kk === 2 ? "Fundamental e terça juntas" : "Sextas simultâneas")} nos 12 tons`
     : cat === "escalas" ? (parcial ? `Cinco notas de ${nomeTonica(ton)} ${menor ? "menor" : "maior"}` : `${nomeTom}${tipo === "sd" ? "" : ", " + NOME_DESENHO[tipo]}`)
-    : cromo ? `${CATEGORIAS[cat]} ${cromo === 3 || cromo === 8 ? "menores" : "maiores"} cromáticas` : `${nomeTom}, ${NOME_DESENHO[des2]}${parcial ? " (cinco notas)" : ""}`;
-  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, ...(["maior", "menor", "harm", "melod"].includes(esc) || tipo === "ciclo" ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
+    : cromo && cat === "tercas" ? `Fundamental e terça ${cromo === 3 ? "menor" : "maior"}, de meio em meio tom`
+    : cromo ? `${CATEGORIAS[cat]} ${cromo === 3 || cromo === 8 ? "menores" : "maiores"} cromáticas` : `${nomeTom}, ${(cat === "tercas" ? NOME_TERCA : NOME_DESENHO)[des2]}${parcial ? " (cinco notas)" : ""}`;
+  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, ...(tipo === "ciclo" || modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
 }
 
 /** Divide um acorde longo em compassos, para o acompanhamento recomeçar a cada um. */
@@ -258,7 +267,7 @@ function montarArticulacaoViolao(linha, nivel, op) {
   for (const x of n) notas.push({ t: x.t, d: x.d * 0.95, n: CORDAS[x.v.c] + x.v.f, mao: "D", c: x.v.c, f: x.v.f, dedo: x.v.dedo, md: x.v.md, vel: x.v.lig ? 62 : 84, lig: x.v.lig });
   const T = { soltas: `Cordas soltas, ${des.split("").join("-")}`, cruza: "Troca de cordas, i-m", baixos: "Polegar nos bordões", par: `Dedos ${des[0]} e ${des[1]}`, aranha: `Aranha ${des.split("").join("-")}`, liga: `Ligado ascendente ${des[0]}-${des[1]}`, desliga: `Ligado descendente ${des[0]}-${des[1]}`, cruzada: `Aranha cruzada ${des.split("").join("-")}`, salto: `Salto de cordas ${des.split("").join("-")}`, trinado: `Trinado ${des[0]}-${des[1]}`, sobe: `Aranha ${des.split("").join("-")} mudando de posição`, ligado3: `Ligados triplos ${des.split("").join("-")}` };
   const D = { soltas: "Alterne os dedos sem repetir e sem prender a corda vizinha.", cruza: "Mantenha a mão direita parada; só os dedos trocam de corda.", baixos: "Toque com o lado do polegar e deixe a corda soar.", par: "Um dedo por casa. Aperte perto do traste.", aranha: "Deixe os dedos perto das cordas e solte só quando a próxima nota soar.", liga: "Só a primeira nota é tocada; a segunda sai do martelo da mão esquerda.", desliga: "Puxe a corda levemente para baixo ao soltar o dedo.", cruzada: "Os dedos alternam entre duas cordas vizinhas.", salto: "Olhe para a corda de destino antes de saltar.", trinado: "Só a primeira nota é tocada; o resto é da mão esquerda.", sobe: "Suba uma casa a cada corda, sem parar.", ligado3: "Uma palhetada para três notas." };
-  return { titulo: T[tec], tom: { tonica: tec === "soltas" || tec === "cruza" || tec === "baixos" ? 4 : 0, menor: tec === "soltas" || tec === "cruza" || tec === "baixos" }, notas, bpm: +bpm, num: 4, fim, dica: D[tec], cromatico: true };
+  return { titulo: T[tec], tom: { tonica: mod(notas[0].n, 12), menor: false, centro: true, arm: 0 }, notas, bpm: +bpm, num: 4, fim, dica: D[tec], cromatico: true };
 }
 
 /** Sequência de graus de um arpejo sobre as notas de um acorde. */
@@ -278,6 +287,16 @@ const nomeCifra = c => { const m = /^([A-G][#b]?)(.*)$/.exec(c); return nomeToni
 const sigla = c => c.replace("aum", "+").replace("7b9", "7(♭9)").replace("7M9", "7M(9)").replace("m7b5", "m7(♭5)").replace("dim7", "°7").replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯");
 
 /** Monta um arpejo para teclado ou acordeon. */
+/** Tom das sequências que não começam no acorde de repouso. */
+const TOM_DA_SEQUENCIA = {
+  "Bm7b5,E7,Am7,Am6": "Am", "Dm9,G7b9,C7M9,A7b9": "C", "Am7,D7,G7M,C7M": "G", "Dm7,G7,C7M,A7": "C", "Em7,A7,D7M,B7": "D", "Bdim7,Am,G7,C": "C",
+  "Cdim7,Bdim7,Bbm,A7": "Dm", "F#m7b5,B7,Em7,A7": "Em", "Dm7b5,G7,Cm,Ab": "Cm", "E7,A7,D7,G7": "C",
+};
+/** Tom de uma sequência de acordes: o da tabela ou o do primeiro acorde. Diminutos, aumentados e suspensos não são maiores nem menores. */
+function tomDosAcordes(cif) {
+  const a = lerCifra(TOM_DA_SEQUENCIA[cif.join()] ?? cif[0]), iv = ACORDES[a.tipo][0]; return { tonica: a.tonica, menor: iv.includes(3), ...(iv.includes(7) && (iv.includes(3) || iv.includes(4)) ? {} : { centro: true }) };
+}
+
 function montarArpejo(linha, instr, nivel, op) {
   const [lista, des, rit, bpm] = linha.split(" "), cif = lista.split(","), [, tipo, o] = /^(1353|g4|[a-z]+?)(\d?)$/.exec(des);
   const maos = instr === "teclado" ? (nivel === 0 ? (op.n % 3 === 2 ? "E" : "D") : "DE") : "D", min = instr === "teclado" ? 36 : 53, max = instr === "teclado" ? 96 : op.baixos === 120 ? 93 : 89;
@@ -302,12 +321,9 @@ function montarArpejo(linha, instr, nivel, op) {
     cifras.push({ t: t0, d: fim - t0, cifra: a }); t0 = fim;
   });
   if (instr === "acordeon" && nivel > 0) notas.push(...baixaria(cifras.flatMap(c => dividir(c, 4)), 4, nivel - 1, op));
-  const a0 = lerCifra(cif[0]), aN = lerCifra(cif[cif.length - 1]), menor = /^(m(?!7b5)|dim|m7b5)/.test(a0.tipo) || a0.tipo === "m7b5";
   const forma = { 1353: "1-3-5-3", alb: "baixo de Alberti", sd: `${o === "2" ? "duas oitavas" : "uma oitava"}`, inv: "inversões", subir: "encadeados", zig: "ziguezague", g4: "grupos de quatro" }[tipo];
-  const tomP = cif.length > 1 ? { tonica: aN.tonica, menor: /^m/.test(aN.tipo) } : { tonica: a0.tonica, menor };
-  if (cif.length > 1 && cif.length <= 6 && /^(G|G7|A7b9|D|C7M|Am6|Db7|F#aum|Ddim7)$/.test(cif[cif.length - 1])) Object.assign(tomP, { tonica: a0.tonica, menor });
   const titulo = cif.length > 6 ? `${/m$/.test(cif[0]) ? "Menores" : "Maiores"} nos 12 tons, ${forma}` : cif.length > 1 ? `${cif.map(sigla).join(" ")}, ${forma}` : `${nomeCifra(cif[0])}, ${forma}`;
-  return { titulo: titulo + (NOME_RIT[rit] && tipo !== "inv" ? `, ${NOME_RIT[rit]}` : "") + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: tomP, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA.arpejos[op.n % 3], cifras: cifras.map((c, i) => ({ t: c.t, nome: sigla(cif[i]) })) };
+  return { titulo: titulo + (NOME_RIT[rit] && tipo !== "inv" ? `, ${NOME_RIT[rit]}` : "") + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: tomDosAcordes(cif), notas, bpm: +bpm, num: 4, fim: t0, dica: DICA.arpejos[op.n % 3], cifras: cifras.map((c, i) => ({ t: c.t, nome: sigla(cif[i]) })) };
 }
 
 /** Posições de acorde do violão: casas da 6ª à 1ª corda (x não toca) e corda do baixo. */
@@ -339,8 +355,7 @@ function montarArpejoViolao(linha, nivel, op) {
     t = fimAc;
     if (ci === cif.length - 1) { const u = forma(cif[0]); if (cif.length > 1) cifras.push({ t, nome: sigla(cif[0]) }); u.forEach(s => notas.push({ t, d: 3.8, n: CORDAS[s.c] + s.f, mao: s === u[0] ? "E" : "D", c: s.c, f: s.f, dedo: s.f ? s.dedo : 0 })); t += 4; }
   });
-  const a0 = lerCifra(cif[0]);
-  return { titulo: `${cif.map(sigla).join(" ")}, dedilhado ${dedos.split("").join("-")}`, tom: { tonica: a0.tonica, menor: /^(m|dim)/.test(a0.tipo) }, notas, bpm: +bpm, num: 4, fim: t, cifras, dica: ["Monte o acorde inteiro antes de começar e segure até trocar.", "p é polegar, i indicador, m médio e a anular.", "Deixe todas as cordas soarem juntas."][op.n % 3] };
+  return { titulo: `${cif.map(sigla).join(" ")}, dedilhado ${dedos.split("").join("-")}`, tom: tomDosAcordes(cif), notas, bpm: +bpm, num: 4, fim: t, cifras, dica: ["Monte o acorde inteiro antes de começar e segure até trocar.", "p é polegar, i indicador, m médio e a anular.", "Deixe todas as cordas soarem juntas."][op.n % 3] };
 }
 
 /** Lista os títulos de uma categoria e nível, sem montar as notas de todos. */

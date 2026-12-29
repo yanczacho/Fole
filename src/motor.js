@@ -9,8 +9,10 @@ const CANAL_METRONOMO = 0, PRIMEIRO_CANAL = 2;
 
 /** Sintetizador único do programa. Cada treino usa o seu Motor, e todos tocam por aqui. */
 export class Som {
-  constructor() { this.motores = []; this.livre = PRIMEIRO_CANAL; this.volume = 0.8; this.pronto = false; }
+  constructor() { this.motores = []; this.livre = PRIMEIRO_CANAL; this.volume = 0.8; this.pronto = false; this.ajuste = 0; }
 
+  /** Tempo entre o cálculo do som e ele sair na caixa: limitador, placa de som e o ajuste fino do usuário, em segundos. */
+  atraso() { return 0.006 + Math.min(0.5, this.ctx.outputLatency || 0) + this.ajuste; }
 
   /** Prepara o áudio e carrega o banco de sons padrão. */
   async iniciar(motorBase64, banco) {
@@ -107,7 +109,7 @@ export class Motor {
   /** Posição atual em segundos da música. Com visual=true, desconta o atraso da saída de som. */
   posicao(visual = false) {
     if (!this.tocando) return this.parada;
-    const t = this.ctx.currentTime - (visual ? Math.min(0.3, this.ctx.outputLatency || 0) : 0);
+    const t = this.ctx.currentTime - (visual ? this.som.atraso() : 0);
     let a = this.ancoras[0];
     for (const x of this.ancoras) if (x.t <= t) a = x;
     return a.pos + (t - a.t) * this.velocidade;

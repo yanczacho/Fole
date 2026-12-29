@@ -144,10 +144,10 @@ export class Notacao {
 
   /** Recebe a música preparada e divide em linhas que cabem na largura. op: { partitura, tablatura, instr, tom, nomes, baixos, dedos, zoom } */
   montar(prep, op) {
-    this.prep = prep; this.op = op; this.ligas = new Map(); this.tab = op.tablatura ? linhasTab(op.instr, prep, op) : null;
-    const nP = prep.pautas.length, margem = 58 + (op.tablatura && op.instr === "acordeon" ? 26 : 0) + (op.partitura ? 34 + Math.abs(armadura(op.tom)) * 10 : 0);
+    this.prep = prep; this.op = op; this.ev = this.marcos(prep); this.ligas = new Map(); this.tab = op.tablatura ? linhasTab(op.instr, prep, op) : null;
+    const nP = prep.pautas.length, margem = 58 + (op.tablatura && op.instr === "acordeon" ? 32 : 0) + (op.partitura ? 34 + Math.abs(armadura(op.tom)) * 10 : 0);
     const altP = op.partitura ? (nP === 2 ? 212 : op.instr === "violao" ? 138 : 122) : 0, saltos = this.tab ? this.tab.linhas.filter(l => l.salto).length : 0, altT = this.tab ? (this.tab.linhas.length - 1) * this.tab.passo + saltos * 10 + 44 : 0;
-    this.alt = altP + altT; this.altP = altP; this.margem = margem;
+    this.alt = altP + altT; this.altP = altP; this.margem = margem; this.esq = op.tablatura && op.instr === "acordeon" ? 72 : 40;
     const larg = c => { const at = c.ataques.size, dens = this.tab && !op.partitura && this.tab.tipo !== "violao" ? 27 : 24; return Math.max(70, 26 + at * (op.dedos ? dens + 2 : dens)); };
     // Um sistema inteiro precisa caber na altura escolhida; se não couber, a partitura encolhe até um limite legível.
     this.zoom = Math.min(op.zoom ?? 1, Math.max(0.72, ((op.altura || 9999) - 16) / this.alt)); const maiorComp = Math.max(...prep.comps.map(c => larg(c))) + margem + 30; this.zoom = Math.min(this.zoom, Math.max(0.5, this.caixa.clientWidth / maiorComp)); const L = Math.max(320, this.caixa.clientWidth / this.zoom - 26); this.largura = L;
@@ -178,9 +178,9 @@ export class Notacao {
   }
 
   pautas(ctx, s, xs) {
-    const { prep, op } = this, arm = ARM[armadura(op.tom)], vio = op.instr === "violao", ant = this.ligas ??= new Map(); let x = 40;
+    const { prep, op } = this, arm = ARM[armadura(op.tom)], vio = op.instr === "violao", ant = this.ligas ??= new Map(); let x = this.esq;
     s.larg.forEach((l, k) => {
-      const c = prep.comps[s.de + k], pri = k === 0, w = l + (pri ? this.margem - 40 : 0), antC = prep.comps[s.de + k - 1], ultimo = s.de + k === prep.comps.length - 1;
+      const c = prep.comps[s.de + k], pri = k === 0, w = l + (pri ? this.margem - this.esq : 0), antC = prep.comps[s.de + k - 1], ultimo = s.de + k === prep.comps.length - 1;
       const pautas = prep.pautas.map((p, ip) => {
         const st = new Stave(x, (vio ? 22 : 6) + ip * 92, w, { spacingBetweenLinesPx: 10 });
         if (pri) { vio ? st.addClef("treble", "default", "8vb") : st.addClef(p.clave); st.addKeySignature(arm); }
@@ -254,14 +254,27 @@ export class Notacao {
     }
   }
 
-  /** Move o cursor para a posição atual e rola a página para a linha que está sendo tocada. */
-  posicao(seg, tocando) {
-    const { prep } = this; if (!prep || !this.sis.length || !this.caixa.clientHeight) return;
-    const cs = prep.comps; let a = 0, b = cs.length - 1; while (a < b) { const c = (a + b + 1) >> 1; cs[c].seg <= seg + 1e-3 ? (a = c) : (b = c - 1); }
-    const k = this.sis.findIndex(s => a < s.ate), s = this.sis[k]; this.desenhar(s); const cx = s.xs[a - s.de], c = cs[a], fim = cs[a + 1]?.seg ?? c.seg + 2, u = Math.max(0, Math.min(1, (seg - c.seg) / Math.max(0.01, fim - c.seg))) * c.n;
-    const pts = [...cx.m].sort((p, q) => p[0] - q[0]); let x0 = [0, (cx.xn ?? cx.x0 + 14)], x1 = [c.n, cx.x1]; for (const p of pts) { if (p[0] <= u + 0.01) x0 = p; else { x1 = p; break; } }
-    const x = x0[1] + ((x1[1] - x0[1]) * (u - x0[0])) / Math.max(1, x1[0] - x0[0]);
-    this.cursor.style.transform = `translate(${(x - 1) * this.zoom}px, ${s.div.offsetTop + 4}px)`; this.cursor.style.height = this.alt * this.zoom - 8 + "px";
-    if (k !== this.atual) { const pri = this.atual < 0; this.atual = k; if (pri || tocando || performance.now() - this.usuarioRolou > 1500) this.caixa.scrollTo({ top: Math.max(0, s.div.offsetTop - 2), behavior: pri || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); this.visiveis(); }
+  /** Lista os momentos em que o cursor muda de lugar: cada ataque, e o começo dos compassos sem ataque. */
+  marcos(prep) {
+    const l = new Map(); let a = 0;
+    for (const x of [...prep.lista].sort((p, q) => p.q - q.q)) { if (x.graca) continue; while (a + 1 < prep.comps.length && prep.comps[a + 1].u0 <= x.q) a++; const e = l.get(x.q); if (e) e.seg = Math.min(e.seg, x.n.ini); else l.set(x.q, { seg: x.n.ini, comp: a, u: x.q - prep.comps[a].u0 }); }
+    for (const c of prep.comps) if (!l.has(c.u0)) l.set(c.u0, { seg: c.seg, comp: c.i, u: null });
+    return [...l.values()].sort((p, q) => p.seg - q.seg || p.comp - q.comp);
+  }
+
+  /** Posição horizontal de um marco dentro da linha dele. */
+  xDoMarco(e) { const s = this.sis.find(s => e.comp < s.ate); this.desenhar(s); const c = s.xs[e.comp - s.de], x = e.u === null ? undefined : c.m.get(e.u); return { s, x: x ?? (c.xn ?? c.x0) + 14 }; }
+
+  /**
+   * Põe o cursor sobre a nota que está soando e rola a página para a linha dela.
+   * Ele fica parado na nota e desliza para a próxima logo antes do ataque, chegando junto com o som. veloc é a velocidade da música.
+   */
+  posicao(seg, tocando, veloc = 1) {
+    if (!this.prep || !this.sis.length || !this.caixa.clientHeight) return;
+    const l = this.ev, n = l.length; let a = 0, b = n - 1; while (a < b) { const c = (a + b + 1) >> 1; l[c].seg <= seg + 1e-3 ? (a = c) : (b = c - 1); }
+    const p = this.xDoMarco(l[a]), k = this.sis.indexOf(p.s); let x = p.x; const px = l[a + 1];
+    if (px && tocando) { const passo = Math.min(0.07 * veloc, (px.seg - l[a].seg) * 0.3), f = px.seg - seg; if (f < passo) { const q = this.xDoMarco(px); if (q.s === p.s) x += (q.x - x) * (1 - f / passo); } }
+    this.cursor.style.width = 18 * this.zoom + "px"; this.cursor.style.transform = `translate(${(x - 9) * this.zoom}px, ${p.s.div.offsetTop + 4}px)`; this.cursor.style.height = this.alt * this.zoom - 8 + "px";
+    if (k !== this.atual) { const pri = this.atual < 0; this.atual = k; if (pri || tocando || performance.now() - this.usuarioRolou > 1500) this.caixa.scrollTo({ top: Math.max(0, p.s.div.offsetTop - 2), behavior: pri || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); this.visiveis(); }
   }
 }

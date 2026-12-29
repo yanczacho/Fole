@@ -9,6 +9,13 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.2
+
+- Auditoria do tom de todos os exercícios. O modo vinha errado em todos. Parte das sequências de acordes, das escalas por ciclo e dos exercícios cromáticos tinha também o tom errado na origem.
+- O atraso entre a barra e o som foi medido gravando a saída do sintetizador e comparando com um sinal de referência: cerca de 110 ms antes, 8 ms depois. A causa era o relógio do SpessaSynth, que conta a partir do momento em que é criado e perde o tempo até ser ligado à saída.
+- A correção fica em `tools/build.mjs`, que envolve o processador de áudio sem alterar a biblioteca.
+- Uma revisão das terças no violão mostrou notas que não cabiam na mão nas cordas graves. A faixa foi elevada e virou teste.
+
 ## 29/12/2026 – Versão 1.1.1
 
 - Correções pedidas pelo autor depois de usar a 1.1.0: representação do violão, escolha do tom e velocidade.

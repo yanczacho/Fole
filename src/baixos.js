@@ -7,6 +7,7 @@
  */
 import { BAIXARIAS, somDoBotao, notaEscrita, nomeDaColuna, INSTRUMENTOS } from "./mecanica.js";
 import { ESCALAS, grau, altura, mod } from "./teoria.js";
+import { modoNoNome } from "./exercicios.js";
 
 export const BAIXOS = { bdig: "Baixos: digitação", besc: "Baixos: escalas", baco: "Baixos: acordes" };
 const pcDe = b => mod(b.col * 7 + (b.f === "C" ? 4 : 0), 12);
@@ -93,8 +94,8 @@ const SEQ = {
   CG: ["de Dó a Sol", "0M 1M 0M"], CF: ["de Dó a Fá", "0M -1M 0M"], FCG: ["em Fá, Dó e Sol", "-1M 0M 1M 0M"], CG7: ["Dó e Sol com sétima", "0M 17 17 0M"], GD7: ["Sol e Ré com sétima", "1M 27 27 1M"], AmE7: ["Lá menor e Mi com sétima", "3m 47 47 3m"], DmA7: ["Ré menor e Lá com sétima", "2m 37 37 2m"], FC7: ["Fá e Dó com sétima", "-1M 07 07 -1M"],
   I45: ["Dó, Fá, Sol com sétima e Dó", "0M -1M 17 0M"], I45G: ["Sol, Dó, Ré com sétima e Sol", "1M 0M 27 1M"], I45D: ["Ré, Sol, Lá com sétima e Ré", "2M 1M 37 2M"], I45F: ["Fá, Si♭, Dó com sétima e Fá", "-1M -2M 07 -1M"], I45A: ["Lá, Ré, Mi com sétima e Lá", "3M 2M 47 3M"], i45: ["Lá menor, Ré menor, Mi com sétima", "3m 2m 47 3m"], i45d: ["Ré menor, Sol menor, Lá com sétima", "2m 1m 37 2m"], i45e: ["Mi menor, Lá menor, Si com sétima", "4m 3m 57 4m"],
   rel: ["Dó, Lá menor, Fá e Sol com sétima", "0M 3m -1M 17 0M"], relG: ["Sol, Mi menor, Dó e Ré com sétima", "1M 4m 0M 27 1M"], relD: ["Ré, Si menor, Sol e Lá com sétima", "2M 5m 1M 37 2M"], tur: ["Dó, Lá com sétima, Ré menor, Sol com sétima", "0M 37 2m 17 0M"], turG: ["Sol, Mi com sétima, Lá menor, Ré com sétima", "1M 47 3m 27 1M"], and: ["Lá menor, Sol, Fá, Mi com sétima", "3m 1M -1M 47 3m"], andD: ["Ré menor, Dó, Si♭, Lá com sétima", "2m 0M -2M 37 2m"],
-  q3: ["subindo três quintas", "0M 1M 2M 3M 2M 1M 0M"], q4: ["descendo três quintas", "0M -1M -2M -3M -2M -1M 0M"], q5: ["pelo ciclo, de Mi a Fá com sétimas", "47 37 27 17 07 -1M"], qq: ["pelo ciclo, de Mi♭ a Mi", "-3M -2M -1M 0M 1M 2M 3M 4M"], qd: ["pelo ciclo, de Lá a Lá♭", "3M 2M 1M 0M -1M -2M -3M -4M"], qm: ["por seis tons menores", "4m 3m 2m 1m 0m -1m"], sl: ["com saltos de três colunas", "0M 3M 0M -3M 0M"], sl4: ["com saltos de quatro colunas", "0M 4M 0M -4M 0M"], mm: ["com maior e menor na mesma coluna", "0M 0m 1M 1m 2M 2m 0M"], m7: ["com maior e sétima na mesma coluna", "0M 07 -1M -17 -2M -27 0M"], m3: ["com maior, menor e sétima", "0M 0m 07 1M 1m 17 0M"],
-  dim: ["com acordes diminutos", "0M 0d 2m 17 0M"], dimA: ["Lá menor com diminutos", "3m 3d 47 4d 3m"], c7M: ["Acordes compostos, Dó com sétima maior e Lá menor com sétima", "0/4m 3/0M 0/4m 3/0M"], c9: ["Acordes compostos, Dó, Fá e Sol com nona", "0/1m -1/0m 1/2m 0M"], c6: ["Acordes compostos, Lá menor, Ré menor e Mi menor com sétima", "3/0M 2/-1M 4/1M 3/0M"], cII: ["Acordes compostos, Ré menor com sétima, Sol com sétima e Dó com sétima maior", "2/-1M 17 0/4m 0/4m"],
+  q3: ["subindo três quintas", "0M 1M 2M 3M 2M 1M 0M"], q4: ["descendo três quintas", "0M -1M -2M -3M -2M -1M 0M"], q5: ["pelo ciclo, de Mi a Fá com sétimas", "47 37 27 17 07 -1M", "-1M"], qq: ["pelo ciclo, de Mi♭ a Mi", "-3M -2M -1M 0M 1M 2M 3M 4M"], qd: ["pelo ciclo, de Lá a Lá♭", "3M 2M 1M 0M -1M -2M -3M -4M"], qm: ["por seis tons menores", "4m 3m 2m 1m 0m -1m"], sl: ["com saltos de três colunas", "0M 3M 0M -3M 0M"], sl4: ["com saltos de quatro colunas", "0M 4M 0M -4M 0M"], mm: ["com maior e menor na mesma coluna", "0M 0m 1M 1m 2M 2m 0M"], m7: ["com maior e sétima na mesma coluna", "0M 07 -1M -17 -2M -27 0M"], m3: ["com maior, menor e sétima", "0M 0m 07 1M 1m 17 0M"],
+  dim: ["com acordes diminutos", "0M 0d 2m 17 0M"], dimA: ["Lá menor com diminutos", "3m 3d 47 4d 3m"], c7M: ["Acordes compostos, Dó com sétima maior e Lá menor com sétima", "0/4m 3/0M 0/4m 3/0M", "0M"], c9: ["Acordes compostos, Dó, Fá e Sol com nona", "0/1m -1/0m 1/2m 0M", "0M"], c6: ["Acordes compostos, Lá menor, Ré menor e Mi menor com sétima", "3/0M 2/-1M 4/1M 3/0M", "3m"], cII: ["Acordes compostos, Ré menor com sétima, Sol com sétima e Dó com sétima maior", "2/-1M 17 0/4m 0/4m", "0M"],
 };
 /** Exercícios por nível: padrão, sequência, passo (4 = semínima, 8 = colcheia, 3 = tercina, 16 = semicolcheia) e andamento. */
 const DIG = [
@@ -134,7 +135,7 @@ function por(notas, t, d, bt, dedo) { const grave = bt.f === "B" || bt.f === "C"
 
 /** Monta um exercício de padrão: digitação ou acordes. */
 function montarPadrao(cat, linha, op) {
-  const [pad, sq, ps, bpm] = linha.split(" "), [nome, sinais, num = 4] = PADROES[pad], [nomeSeq, colunas] = SEQ[sq], B = BAIXARIAS[op.baixos], passo = +ps === 3 ? 1 / 3 : 4 / +ps, notas = [], ats = [];
+  const [pad, sq, ps, bpm] = linha.split(" "), [nome, sinais, num = 4] = PADROES[pad], [nomeSeq, colunas, casa] = SEQ[sq], B = BAIXARIAS[op.baixos], passo = +ps === 3 ? 1 / 3 : 4 / +ps, notas = [], ats = [];
   const cols = colunas.split(" ").map(c => { const m = /^(?:(-?\d+)\/)?(-?\d+)([Mm7d])$/.exec(c); return { a: +m[2], tipo: m[3], b: m[1] === undefined ? +m[2] : +m[1] }; });
   let t = 0;
   cols.forEach((c, i) => {
@@ -148,7 +149,7 @@ function montarPadrao(cat, linha, op) {
     if (i === cols.length - 1) { const f = cols[0]; ats.push({ t, d: num, bts: cat === "baco" ? [{ f: "B", col: f.b }, acorde(f, B)] : [{ f: "B", col: f.b }] }); t += num; }
   });
   for (const a of ats) for (const b of a.bts) por(notas, a.t, b.f === "B" || b.f === "C" ? a.d * (cat === "baco" ? 0.85 : 0.94) : Math.min(a.d * 0.7, a.d > 2 ? a.d : 0.6), b);
-  const f = cols[0], menor = f.tipo === "m";
+  const f = casa ? { a: parseInt(casa), tipo: casa.slice(-1) } : cols[0], menor = f.tipo === "m"; // tom: o informado na sequência ou o do primeiro acorde
   return { titulo: `${nome}${/^[A-Z]/.test(nomeSeq) ? ": " : " "}${nomeSeq}${cat === "bdig" ? NOME_PASSO[ps] : ""}`, tom: { tonica: mod(f.a * 7, 12), menor }, notas, bpm: +bpm, num, fim: t };
 }
 /** Botão do acorde. Sem fileira de diminuto, usa a sétima que tem as mesmas notas. */
@@ -172,7 +173,7 @@ function montarEscalaB(linha, op) {
     linhaB.forEach((x, i) => { const u = i === linhaB.length - 1; if (u) t = Math.ceil(t - 0.001); const fim = u ? Math.ceil((t + 1) / 4 - 1e-6) * 4 : t + passo; por(notas, arred(t), arred(fim - t) * 0.95, x.bt); t = arred(fim); }); if (t <= ini) throw new Error("escala vazia");
   }
   const titulo = des === "ciclo" ? `Escalas ${menor ? "menores harmônicas" : "maiores"} ${NOME_DES.ciclo}` : `${nomeT(ton)} ${nomeEsc}, ${NOME_DES[des]}${NOME_PASSO[ps]}`;
-  return { titulo, tom: { tonica: pc0, menor: !!menor, ...(["maior", "menor", "harm", "melod"].includes(esc) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t };
+  return { titulo, tom: { tonica: tons[0], menor: !!menor, ...(modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t };
 }
 
 const guardados = new Map();

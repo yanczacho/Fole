@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.1
+versao: 1.1.2
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -34,7 +34,9 @@ tags: [fole, midi]
 | 29/12/2026 | Um sintetizador para os dois instrumentos | Mantém os dois no mesmo relógio e gasta menos memória | Claude |
 | 29/12/2026 | Violão na horizontal, na ordem da tablatura | A versão vertical não fazia sentido para quem está começando | Você |
 | 29/12/2026 | Tom original é só referência | O tom passa a ser escolhido em três cliques | Você |
-| 29/12/2026 | "Natural" no modo significa como a música foi escrita | O pedido citava maior, menor ou natural; é a leitura que serve também para modos como o dórico | Claude, a confirmar |
+| 29/12/2026 | "Natural" marca escalas que não são maiores nem menores | Com o modo pré-selecionado, Maior e Menor já indicam o original | Claude, a confirmar |
+| 29/12/2026 | Terças sempre com fundamental e terça juntas | Pedido do autor | Você |
+| 29/12/2026 | A barra para em cada nota em vez de correr sem parar | Entre duas notas, a barra corrida parecia adiantada | Claude |
 | 29/12/2026 | Menor usa a escala menor harmônica | Mantém o acorde de sétima do quinto grau, comum no repertório popular | Claude |
 | 29/12/2026 | Dedo 4 na fundamental dos baixos, com opção do 3 | São as duas digitações publicadas; a 4-3 é a usual na Europa continental | Claude |
 | 29/12/2026 | Versão numerada 1.1.1, mesmo com função nova | Escolha do autor | Você |

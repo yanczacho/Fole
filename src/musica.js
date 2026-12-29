@@ -48,7 +48,7 @@ export function trocaDeModo(cfg) {
 }
 /** Tom em que a música está agora, com transposição, modo e grafia escolhidos. */
 export function tomAtual(cfg) {
-  const { arm, centro, ...base } = cfg.tom, m = modoTrocado(cfg), t = { ...base, tonica: mod(base.tonica + cfg.transp, 12), menor: m ? m === "menor" : !!base.menor }; if (centro && !cfg.modo) t.centro = true;
+  const { arm, centro, ...base } = cfg.tom, parado = !cfg.transp && !cfg.modo, m = modoTrocado(cfg), t = { ...base, tonica: mod(base.tonica + cfg.transp, 12), menor: m ? m === "menor" : !!base.menor }; if (centro && !cfg.modo) t.centro = true; if (arm !== undefined && parado) t.arm = arm;
   const g = cfg.grafia && tomPorNome(cfg.grafia.letra, cfg.grafia.ac, t.menor); return g && g.tonica === t.tonica && g.arm !== undefined ? { ...t, arm: g.arm } : t;
 }
 

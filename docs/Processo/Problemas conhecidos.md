@@ -15,6 +15,7 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 | A estimativa de tom e a sugestão de mãos podem errar | 1.0.0 | Aberto | Corrigir as mãos nas partes. O nome do tom não pode ser corrigido desde a 1.1.1 |
 | Ajustes ficam presos ao navegador usado | 1.0.0 | Aberto | Usar sempre o mesmo navegador |
 | Partitura de MIDIs tocados livremente (ex.: Cana Verde) é aproximada | 1.1.0 | Aberto | Usar as notas caindo como referência |
+| Em equipamentos que não informam o próprio atraso, como alguns fones Bluetooth, a barra pode passar antes do som | 1.1.2 | Aberto | "Atrasar a barra (ms)", no painel "Tela" |
 | No violão, parte das notas de MIDIs cheios não cabe na mão e não aparece | 1.1.0 | Limite do instrumento | O programa avisa quantas; praticar só a melodia |
 | Dedos do teclado somem ao transpor um exercício | 1.1.0 | Aberto | Usar o tom original para ver os dedos |
 | Com partitura, tablatura e notas caindo juntas numa tela baixa, tudo fica pequeno | 1.1.0 | Aberto | Recolher o menu, arrastar a divisória ou desligar uma das vistas |

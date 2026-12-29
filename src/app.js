@@ -21,7 +21,7 @@ const som = new Som(), motores = [new Motor(som), new Motor(som)];
 const VISTA = { pista: true, partitura: true, tablatura: false, corte: 0.46 };
 const PADRAO = {
   teclas: 61, primeira: 36, nomes: "do", espaco: 150, verFundo: false, volume: 0.8, metronomo: false, contar: true, somMao: 1,
-  tema: "garrafa", menu: true, baixos: 80, escola: 4, ampliar: false, dedos: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
+  tema: "garrafa", menu: true, sinc: 0, baixos: 80, escola: 4, ampliar: false, dedos: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
   aprender: { instr: "teclado", cat: "escalas", nivel: 0 }, recente: null,
 };
 const TAMANHOS = [[25, "2 oitavas (25 teclas)"], [37, "3 oitavas (37 teclas)"], [49, "4 oitavas (49 teclas)"], [61, "5 oitavas (61 teclas)"], [73, "6 oitavas (73 teclas)"], [76, "6 oitavas e meia (76 teclas)"], [88, "7 oitavas e meia (88 teclas)"]];
@@ -86,12 +86,15 @@ function abrirMusica(reg, musica = M.prepararMusica(lerMidi(reg.bytes))) {
   prefs.recente = { tipo: "midi", id: reg.id, nome: reg.nome }; aoAbrir(p); reg.usadaEm = Date.now(); guardar();
 }
 
+/** Nome dos ajustes guardados de uma peça. As terças foram refeitas na 1.1.2 e não herdam ajustes das antigas. */
+const chavePeca = p => `peca:${p.id}${p.cat === "tercas" ? ":2" : ""}`;
+
 /** Abre um exercício ou uma música do módulo Aprender no painel em foco. */
 async function abrirPeca(peca) {
   const p = S(); motorDe(p).pausar();
   if (p.i === 0 || !dois()) prefs.instr[p.i] = peca.instr; else prefs.instr[p.i] = peca.instr;
-  const musica = pecaParaMusica(peca), aj = await G.ler("peca:" + peca.id);
-  Object.assign(p, { reg: null, musica, peca, cfg: mesclar(ajustesIniciais(musica), aj), ordem: undefined });
+  const musica = pecaParaMusica(peca), aj = await G.ler(chavePeca(peca));
+  Object.assign(p, { reg: null, musica, peca, cfg: { ...mesclar(ajustesIniciais(musica), aj), tom: { ...peca.tom } }, ordem: undefined }); // o tom original vem sempre da peça
   Object.assign(prefs.aprender, { instr: peca.instr, cat: peca.cat, nivel: peca.nivel });
   prefs.recente = { tipo: "peca", instr: peca.instr, cat: peca.cat, nivel: peca.nivel, n: peca.n, nome: `${peca.titulo}, ${INSTRUMENTOS[peca.instr].nome.toLowerCase()}` }; aoAbrir(p);
 }
@@ -134,7 +137,7 @@ function trocarInstrumento(p, instr) {
 
 let timerGuardar;
 /** Guarda os ajustes da música aberta, com uma pequena espera para não gravar a cada clique. */
-function guardar() { const { reg, cfg, peca } = S(); clearTimeout(timerGuardar); timerGuardar = setTimeout(() => { if (reg) { reg.ajustes = cfg; G.salvarMusica(reg); } else if (peca) G.gravar("peca:" + peca.id, cfg); }, 300); }
+function guardar() { const { reg, cfg, peca } = S(); clearTimeout(timerGuardar); timerGuardar = setTimeout(() => { if (reg) { reg.ajustes = cfg; G.salvarMusica(reg); } else if (peca) G.gravar(chavePeca(peca), cfg); }, 300); }
 function guardarPrefs() { G.gravar("preferencias", prefs); }
 
 /* ---------- Telas ---------- */
@@ -356,7 +359,8 @@ function mostrarTom() {
   if (!$("tomLetra").children.length) $("tomLetra").append(...["C", "D", "E", "F", "G", "A", "B"].map((l, i) => { const b = el("button", {}, l, el("small", { textContent: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"][i] })); b.dataset.l = l; return b; }));
   for (const b of $("tomLetra").children) b.setAttribute("aria-pressed", String(b.dataset.l === g.letra));
   for (const b of $("tomAcidente").children) b.setAttribute("aria-pressed", String(+b.dataset.ac === g.ac));
-  for (const b of $("tomModo").children) b.setAttribute("aria-pressed", String(b.dataset.m === (cfg.modo || "")));
+  const proprio = !!atual.centro; // escala que não é maior nem menor
+  for (const b of $("tomModo").children) { b.setAttribute("aria-pressed", String(b.dataset.m === (proprio ? "" : atual.menor ? "menor" : "maior"))); if (!b.dataset.m) { b.disabled = !orig.centro; b.title = orig.centro ? "Modo próprio da escala, que não é maior nem menor" : "Só para escalas que não são maiores nem menores"; } }
   const nome = `${{ C: "Dó", D: "Ré", E: "Mi", F: "Fá", G: "Sol", A: "Lá", B: "Si" }[g.letra]}${{ "-1": "♭", 0: "", 1: "♯" }[g.ac]}`, escrito = M.nomeDaNota(atual.tonica, atual, "do"), notas = [];
   if (nome !== escrito) notas.push(`${nome} e ${escrito} são o mesmo som. A partitura usa ${escrito} para ter menos acidentes.`);
   if (modo) notas.push(modo === "menor" ? "De maior para menor: a terça e a sexta descem meio tom (menor harmônica)." : "De menor para maior: a terça, a sexta e a sétima sobem meio tom.");
@@ -469,7 +473,7 @@ function mostrarInstrumento() {
   $("notaBaixos").textContent = prefs.baixos === 80 ? "37 teclas e 5 fileiras de baixos: contrabaixo, baixo, maior, menor e sétima." : "41 teclas e 6 fileiras de baixos: contrabaixo, baixo, maior, menor, sétima e diminuto.";
 }
 function mostrarPrefs() {
-  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("zoomFolha").value = prefs.zoomFolha; $("tema").value = prefs.tema;
+  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("zoomFolha").value = prefs.zoomFolha; $("sinc").value = prefs.sinc; $("tema").value = prefs.tema;
   $("volume").value = prefs.volume; $("metronomo").checked = prefs.metronomo; $("contar").checked = prefs.contar; $("somMao").value = String(prefs.somMao);
   $("modo").value = prefs.modo; $("divisao").hidden = $("trocarLados").hidden = !dois(); for (const b of $("divisao").children) b.setAttribute("aria-pressed", String(b.dataset.v === prefs.divisao));
   document.body.classList.toggle("menu-fechado", !prefs.menu); $("recolher").textContent = prefs.menu ? "Recolher menu" : "Abrir menu"; $("recolher").setAttribute("aria-expanded", String(prefs.menu)); $("recolher").title = "Tecla B";
@@ -522,6 +526,7 @@ for (const b of $("baixos").children) b.onclick = () => {
 $("nomes").onchange = e => { prefs.nomes = e.target.value; guardarPrefs(); mostrarTudo(); };
 $("espaco").oninput = e => { prefs.espaco = +e.target.value; guardarPrefs(); };
 $("zoomFolha").oninput = e => { prefs.zoomFolha = +e.target.value; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
+$("sinc").onchange = e => { prefs.sinc = Math.max(-300, Math.min(300, Math.round(+e.target.value || 0))); som.ajuste = prefs.sinc / 1000; mostrarPrefs(); guardarPrefs(); };
 $("dedos").onchange = e => { prefs.dedos = e.target.checked; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
 $("verFundo").onchange = e => { prefs.verFundo = e.target.checked; recompor(); guardarPrefs(); };
 $("formula").onchange = e => { S().cfg.formula = e.target.value; recompor(); guardar(); };
@@ -611,7 +616,7 @@ function desenhar(agora) {
     if (!p.musica) continue; const m = motorDe(p), pos = m.posicao(true), laco = (p === S() && lacoTemp) || (junto() ? paineis[0].trecho : p.trecho);
     if (p.folhaSuja) atualizarFolha(p);
     if (p.canvas) desenharPista(p.canvas, { instr: instrDe(p), pos, notas: p.vista, indice: indiceDe(p.vista), maiorNota: p.maiorNota, compassos: p.compassos, laco, tom: tomDe(p), nomes: prefs.nomes, primeira: prefs.primeira, teclas: prefs.teclas, espaco: prefs.espaco, baixos: prefs.baixos, dedos: prefs.dedos, maiorCasa: p.maiorCasa, colunas: p.colunas, temE: p.temE, temD: p.temD, ampliar: prefs.ampliar });
-    p.folha?.posicao(pos, m.tocando);
+    p.folha?.posicao(pos, m.tocando, m.velocidade);
     const a = m.ancoras[0], falta = m.tocando && m.ancoras.length === 1 && pos < a.pos - 0.05 && prefs.contar ? p.compassos[compassoEm(a.pos, p)] : null; let txt = "";
     if (falta) { const iv = (falta.batidas[falta.num - 1] - falta.batidas[0]) / Math.max(1, falta.num - 1) || 0.5; txt = falta.num - Math.ceil((a.pos - pos) / iv) + 1; if (txt < 1) txt = ""; }
     if (p.contaTxt !== txt || p.conta.textContent !== String(txt)) p.conta.textContent = p.contaTxt = txt;
@@ -631,7 +636,7 @@ async function descompactarBanco(sf3) {
 /** Inicia o programa: preferências, tela inicial e banco de sons. */
 async function iniciar() {
   const g = await G.ler("preferencias"); prefs = { ...structuredClone(PADRAO), ...g }; prefs.vistas = prefs.vistas.map(v => ({ ...VISTA, ...v })); if (prefs.modo === "separados" || !["um", "juntos", "comparar"].includes(prefs.modo)) prefs.modo = "um";
-  usarTema(prefs.tema); mostrarPrefs(); mostrarInstrumento(); mostrarBanco(); motores[0].metronomo = prefs.metronomo; som.volume = prefs.volume;
+  usarTema(prefs.tema); mostrarPrefs(); mostrarInstrumento(); mostrarBanco(); motores[0].metronomo = prefs.metronomo; som.volume = prefs.volume; som.ajuste = prefs.sinc / 1000;
   $("tocar").disabled = true; montarPaineis(); irPara("inicio"); requestAnimationFrame(quadro);
   try {
     await new Promise(r => setTimeout(r, 30));
