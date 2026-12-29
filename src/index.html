@@ -74,7 +74,9 @@
       <div class="escolha-tom">
         <span id="rotTom">Tom</span><div class="segmento" id="tomLetra" role="group" aria-labelledby="rotTom"></div>
         <span id="rotAc">Acidente</span><div class="segmento" id="tomAcidente" role="group" aria-labelledby="rotAc"><button data-ac="-1">♭ Bemol</button><button data-ac="0">Nenhum</button><button data-ac="1">♯ Sustenido</button></div>
-        <span id="rotModo">Modo</span><div class="segmento" id="tomModo" role="group" aria-labelledby="rotModo"><button data-m="maior">Maior</button><button data-m="menor">Menor</button><button data-m="" title="Como a música foi escrita, sem trocar o modo">Natural</button></div>
+        <span id="rotModo">Modo</span><div class="segmento" id="tomModo" role="group" aria-labelledby="rotModo"><button data-m="maior" title="Também chamada de escala natural">Maior</button><button data-m="menor">Menor</button><button data-m="outras" aria-controls="outras" aria-expanded="false">Outras escalas</button></div>
+        <p id="notaTom" class="nota" aria-live="polite"></p>
+        <div id="outras" class="outras" role="group" aria-label="Outras escalas" hidden></div>
       </div>
       <div class="linha-bt">
         <button class="bt" data-transp="-1" title="Tecla −">− semitom</button>
@@ -82,7 +84,6 @@
         <button class="bt" data-transp="-12">− oitava</button>
         <button class="bt" data-transp="12">+ oitava</button>
       </div>
-      <p id="notaTom" class="nota"></p>
     </section>
     <section>
       <h2>Mãos e instrumentos</h2>
@@ -169,7 +170,7 @@
   <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
   <h2>Como usar o Fole</h2>
   <dl>
-    <dt>Treinar</dt><dd>Abra um MIDI. Para mudar o tom, clique na tecla ou escolha tom, acidente e modo. Teclas apagadas são tons em que alguma nota fica fora do seu instrumento.</dd>
+    <dt>Treinar</dt><dd>Abra um MIDI. Para mudar o tom, clique na tecla ou escolha tom, acidente e modo. “Outras escalas” abre as menos comuns; passe o mouse para ver o que muda em cada uma. Teclas apagadas são tons em que alguma nota fica fora do seu instrumento.</dd>
     <dt>Aprender</dt><dd>Escolha o instrumento, o assunto e o nível. Cada nível tem 15 exercícios. Em Músicas há 15 peças em três níveis. No acordeon há também treinos só para os baixos; “Ampliar baixos” aumenta os botões.</dd>
     <dt>Partitura e tablatura</dt><dd>Marque “Mostrar partitura” e “Mostrar tablatura” acima da pista. Clique num compasso para ir até ele. Arraste a divisória para mudar os tamanhos.</dd>
     <dt>Escolher as mãos</dt><dd>Em cada parte do MIDI, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>

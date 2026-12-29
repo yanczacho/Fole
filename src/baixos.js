@@ -173,7 +173,7 @@ function montarEscalaB(linha, op) {
     linhaB.forEach((x, i) => { const u = i === linhaB.length - 1; if (u) t = Math.ceil(t - 0.001); const fim = u ? Math.ceil((t + 1) / 4 - 1e-6) * 4 : t + passo; por(notas, arred(t), arred(fim - t) * 0.95, x.bt); t = arred(fim); }); if (t <= ini) throw new Error("escala vazia");
   }
   const titulo = des === "ciclo" ? `Escalas ${menor ? "menores harmônicas" : "maiores"} ${NOME_DES.ciclo}` : `${nomeT(ton)} ${nomeEsc}, ${NOME_DES[des]}${NOME_PASSO[ps]}`;
-  return { titulo, tom: { tonica: tons[0], menor: !!menor, ...(modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t };
+  return { titulo, tom: { tonica: tons[0], menor: !!menor, esc, ...(modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t };
 }
 
 const guardados = new Map();

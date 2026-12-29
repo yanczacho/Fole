@@ -24,7 +24,6 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 
 - Funcionamento no PC (Chrome ou Edge).
 - Tom de Polquinha e Cana Verde (o programa usa Sol maior).
-- O significado de "Natural" no modo do tom.
 - Dedo usado no baixo fundamental: 4 ou 3.
 - Digitação e arranjos do violão e do acordeon, tocando no instrumento.
 - Mãos sugeridas para cada música.

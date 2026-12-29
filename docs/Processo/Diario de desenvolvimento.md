@@ -9,6 +9,11 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.3
+
+- O autor esclareceu que "Natural" é a escala maior. O botão saiu e deu lugar a "Outras escalas".
+- A troca de modo passou a funcionar por grau: cada nota da escala original vai para o mesmo grau da nova, e as notas de passagem ficam como estão.
+
 ## 29/12/2026 – Versão 1.1.2
 
 - Auditoria do tom de todos os exercícios. O modo vinha errado em todos. Parte das sequências de acordes, das escalas por ciclo e dos exercícios cromáticos tinha também o tom errado na origem.

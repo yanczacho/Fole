@@ -8,6 +8,7 @@ import { desenharLinha, ehPreta, aplicarTema } from "./tela.js";
 import { desenharPista } from "./pistas.js";
 import { TEMAS } from "./temas.js";
 import { INSTRUMENTOS } from "./mecanica.js";
+import { ESCALAS } from "./teoria.js";
 import { pecaParaMusica } from "./peca.js";
 import { faixaDoInstrumento, vistaDoInstrumento, adaptarPeca, versaoAcompanhamento } from "./adaptar.js";
 import { Notacao, prepararNotacao } from "./notacao.js";
@@ -59,7 +60,7 @@ const faixa = p => faixaDoInstrumento(instrDe(p), prefs);
 function ajustesIniciais(musica) {
   const sug = musica.papeis ? structuredClone(musica.papeis) : M.sugerirPapeis(musica.partes, prefs.primeira, prefs.teclas);
   for (const p of musica.partes) Object.assign(sug[p.id], { volume: 1, instrumento: null });
-  return { transp: 0, tom: { ...musica.estimado }, partes: sug, praticar: "DE", velocidade: 100, laco: null, lacoLigado: false, formula: "", desloc: 0, modo: "", grafia: null };
+  return { transp: 0, tom: { ...musica.estimado }, partes: sug, praticar: "DE", velocidade: 100, laco: null, lacoLigado: false, formula: "", desloc: 0, modo: "", outra: false, grafia: null };
 }
 const mesclar = (ini, a) => ({ ...ini, ...a, partes: Object.fromEntries(Object.entries(ini.partes).map(([id, x]) => [id, { ...x, ...a?.partes?.[id] }])) });
 
@@ -101,6 +102,7 @@ async function abrirPeca(peca) {
 
 /** Passos comuns depois de abrir uma música. */
 function aoAbrir(p) {
+  outrasAbertas = false;
   const m = motorDe(p); m.parada = 0; m.definirVelocidade(p.cfg.velocidade / 100); guardarPrefs();
   irPara("estudio"); recompor(p, true); mostrarTudo();
 }
@@ -341,11 +343,11 @@ function grafiaAtual() {
 function mostrarTom() {
   const { cfg, musica } = S(), est = estilo(), fx = faixa(S()), maos = maosNaFaixa(S()), orig = cfg.tom, t = cfg.transp, atual = tomDe(S()), g = grafiaAtual(), modo = M.modoTrocado(cfg);
   const dist = t ? `, ${Math.abs(t)} ${Math.abs(t) > 1 ? "semitons" : "semitom"} ${t > 0 ? "acima" : "abaixo"}` : "";
-  $("tomAtual").replaceChildren(M.nomeDoTom(atual, est), el("small", { textContent: `Original: ${M.nomeDoTom(orig, est)}${dist}` }));
+  $("tomAtual").replaceChildren(M.nomeDoTom(atual, est), el("small", { textContent: `Original: ${orig.menor && ["harm", "melod"].includes(orig.esc) ? M.nomeDoTom({ ...orig, centro: true }, est) : M.nomeDoTom(orig, est)}${dist}` }));
   let branca = 0;
   $("seletorTom").replaceChildren(...[...Array(12).keys()].map(pc => {
     let d = (pc - orig.tonica + 12) % 12; if (d > 6) d -= 12;
-    const f = M.foraDoTeclado(musica, cfg, d, fx.primeira, fx.teclas, maos), qtd = f.D + f.E, preta = ehPreta(pc), tom = pc === atual.tonica ? atual : { tonica: pc, menor: atual.menor };
+    const f = M.foraDoTeclado(musica, cfg, d, fx.primeira, fx.teclas, maos), qtd = f.D + f.E, preta = ehPreta(pc), tom = pc === atual.tonica ? atual : { ...atual, tonica: pc, arm: undefined };
     const b = el("button", { className: (preta ? "preta" : "branca") + (qtd ? " fora" : "") });
     b.style.left = preta ? `calc(${(branca * 100) / 7}% - 5.3%)` : `${(branca++ * 100) / 7}%`;
     if (d === 0) b.append(el("i"));
@@ -359,13 +361,31 @@ function mostrarTom() {
   if (!$("tomLetra").children.length) $("tomLetra").append(...["C", "D", "E", "F", "G", "A", "B"].map((l, i) => { const b = el("button", {}, l, el("small", { textContent: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"][i] })); b.dataset.l = l; return b; }));
   for (const b of $("tomLetra").children) b.setAttribute("aria-pressed", String(b.dataset.l === g.letra));
   for (const b of $("tomAcidente").children) b.setAttribute("aria-pressed", String(+b.dataset.ac === g.ac));
-  const proprio = !!atual.centro; // escala que não é maior nem menor
-  for (const b of $("tomModo").children) { b.setAttribute("aria-pressed", String(b.dataset.m === (proprio ? "" : atual.menor ? "menor" : "maior"))); if (!b.dataset.m) { b.disabled = !orig.centro; b.title = orig.centro ? "Modo próprio da escala, que não é maior nem menor" : "Só para escalas que não são maiores nem menores"; } }
+  mostrarEscalas();
   const nome = `${{ C: "Dó", D: "Ré", E: "Mi", F: "Fá", G: "Sol", A: "Lá", B: "Si" }[g.letra]}${{ "-1": "♭", 0: "", 1: "♯" }[g.ac]}`, escrito = M.nomeDaNota(atual.tonica, atual, "do"), notas = [];
   if (nome !== escrito) notas.push(`${nome} e ${escrito} são o mesmo som. A partitura usa ${escrito} para ter menos acidentes.`);
-  if (modo) notas.push(modo === "menor" ? "De maior para menor: a terça e a sexta descem meio tom (menor harmônica)." : "De menor para maior: a terça, a sexta e a sétima sobem meio tom.");
+  const esc = atual.esc ?? (modo ? { maior: "maior", menor: "harm" }[modo] : null), sete = esc && ESCALAS[esc][1];
+  if (atual.centro && M.OUTRAS_ESCALAS.includes(esc)) notas.push(M.explicarEscala(esc));
+  else if (modo) notas.push(modo === "menor" ? "De maior para menor: a terça e a sexta descem meio tom (menor harmônica)." : "A música passou para a escala maior.");
+  if (sete && (modo || atual.centro)) notas.push(`Notas: ${M.notasDaEscala(atual, sete, est)}.`);
   $("notaTom").textContent = notas.join(" "); $("notaTom").hidden = !notas.length;
 }
+
+let outrasAbertas = false;
+/** Marca Maior, Menor ou Outras escalas, e monta os botões das outras quando estão abertas. */
+function mostrarEscalas() {
+  const { cfg } = S(), orig = cfg.tom, atual = tomDe(S()), ativa = atual.centro ? "outras" : atual.menor ? "menor" : "maior", abertas = outrasAbertas || ativa === "outras";
+  for (const b of $("tomModo").children) { b.setAttribute("aria-pressed", String(b.dataset.m === ativa)); if (b.dataset.m === "outras") b.setAttribute("aria-expanded", String(abertas)); }
+  $("outras").hidden = !abertas; if (!abertas) return;
+  const l = M.OUTRAS_ESCALAS.map(id => [id, ESCALAS[id][0].replace(/ \(.*/, "")]);
+  if (orig.centro && !M.OUTRAS_ESCALAS.includes(orig.esc)) l.unshift(["", orig.esc ? ESCALAS[orig.esc][0] : "Original do exercício"]);
+  $("outras").replaceChildren(...l.map(([id, t]) => {
+    const b = el("button", { textContent: t[0].toUpperCase() + t.slice(1), title: id ? M.explicarEscala(id) : "Como o exercício foi escrito" });
+    b.dataset.e = id; b.setAttribute("aria-pressed", String(ativa === "outras" && (id ? atual.esc === id : !M.modoTrocado(cfg)))); b.onclick = () => escolherEscala(id, true); return b;
+  }));
+}
+/** Troca a escala da música. outra indica que veio dos botões de "Outras escalas"; id vazio volta ao original. */
+function escolherEscala(id, outra) { const c = S().cfg; Object.assign(c, { modo: id, outra: !!(outra && id) }); if (id === c.tom.esc && c.tom.centro) Object.assign(c, { modo: "", outra: false }); mudou(); }
 
 /** Avisa quantas notas não cabem no instrumento e oferece mudar a mão de oitava. */
 function mostrarAviso() {
@@ -511,7 +531,11 @@ for (const b of document.querySelectorAll("[data-transp]")) b.onclick = () => tr
 function escolherTom(letra, ac) { const c = S().cfg, t = M.tomPorNome(letra, ac, tomDe(S()).menor); let d = (t.tonica - c.tom.tonica + 12) % 12; if (d > 6) d -= 12; c.grafia = { letra, ac }; c.transp = d; mudou(); }
 $("tomLetra").onclick = e => { const b = e.target.closest("button"); if (b) escolherTom(b.dataset.l, 0); };
 $("tomAcidente").onclick = e => { const b = e.target.closest("button"); if (b) escolherTom(grafiaAtual().letra, +b.dataset.ac); };
-$("tomModo").onclick = e => { const b = e.target.closest("button"); if (b) { S().cfg.modo = b.dataset.m; mudou(); } };
+$("tomModo").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.m === "outras") { outrasAbertas = !(outrasAbertas || !$("outras").hidden) || !!tomDe(S()).centro; return mostrarEscalas(); }
+  outrasAbertas = false; escolherEscala(b.dataset.m, false);
+};
 $("sugerir").onclick = () => { const p = S(), s = M.sugerirPapeis(p.musica.partes, prefs.primeira, prefs.teclas); for (const id in s) Object.assign(p.cfg.partes[id], s[id]); p.ordem = undefined; montarPartes(); mudou(); };
 $("teclas").replaceChildren(...TAMANHOS.map(([v, t]) => el("option", { value: v, textContent: t })));
 const mudouTeclado = () => { mostrarPrefs(); if (S().musica) { mostrarTom(); mostrarAviso(); } guardarPrefs(); };

@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.2
+versao: 1.1.3
 tags: [fole, midi, código]
 ---
 
@@ -49,6 +49,8 @@ Programa principal: liga as telas, os ajustes de cada música, os dois painéis 
 | `maosNaFaixa` | No acordeon a mão esquerda toca botões, que existem em qualquer tom. |
 | `grafiaAtual` | Letra e acidente do tom atual, como o usuário escolheu ou como a partitura escreve. |
 | `mostrarTom` | Mostra o tom atual, o original como referência, o teclado e os três botões de escolha. |
+| `mostrarEscalas` | Marca Maior, Menor ou Outras escalas, e monta os botões das outras quando estão abertas. |
+| `escolherEscala` | Troca a escala da música. outra indica que veio dos botões de "Outras escalas"; id vazio volta ao original. |
 | `mostrarAviso` | Avisa quantas notas não cabem no instrumento e oferece mudar a mão de oitava. |
 | `montarPartes` | Monta a lista de partes com mão, instrumento, volume e oitava. |
 | `mostrarTudo` | Atualiza todos os controles da tela com a música e as preferências atuais. |
@@ -85,16 +87,19 @@ Entendimento musical do arquivo: partes, tom, nomes das notas, mãos, compassos 
 
 | Função | O que faz |
 |---|---|
-| `LETRAS` | Entendimento musical do arquivo: partes, tom, nomes das notas, mãos, compassos e transposição. |
 | `ARMADURA_MAIOR` | Sustenidos (+) ou bemóis (−) da armadura de cada tom maior, de Dó a Si. |
 | `armadura` | Armadura de clave de um tom: número positivo são sustenidos, negativo são bemóis. |
 | `nomeDaNota` | Nome de uma nota com o acidente correto para o tom (Fá♯ em Sol maior, Sol♭ em Ré♭ maior). |
-| `nomeDoTom` | Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Em modos e escalas simétricas (centro) mostra só a tônica. |
+| `nomeDoTom` | Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Nas outras escalas (centro) mostra o nome dela, como "Ré dórico". |
 | `tomPorNome` | Tom escolhido por letra (C a B), acidente (-1, 0 ou 1) e modo, com a armadura daquela grafia. arm fica de fora quando passaria de sete acidentes. |
-| `PARA_MENOR` | Quanto cada grau muda ao passar de maior para menor ou de menor para maior. |
-| `modoTrocado` | Diz se os ajustes trocam o modo da música, e para qual. |
-| `trocaDeModo` | Função que ajusta uma nota original à troca de modo. A sensível fica como está, como na escala menor harmônica. |
-| `tomAtual` | Tom em que a música está agora, com transposição, modo e grafia escolhidos. |
+| `OUTRAS_ESCALAS` | Escalas oferecidas em "Outras escalas". Todas têm sete notas, por isso servem para qualquer melodia. |
+| `NOTAS_DO_MODO` | Notas do botão Maior e do botão Menor. O Menor mantém a sétima maior, como na escala menor harmônica. |
+| `modoTrocado` | Diz se os ajustes trocam a escala da música, e para qual: "maior", "menor" ou uma das outras. |
+| `notasDe` | Notas da escala escolhida. Em "Outras escalas", "menor" é a menor natural. |
+| `trocaDeModo` | Função que ajusta uma nota original à troca de escala: cada grau vai para o mesmo grau da escala nova, e as notas de passagem ficam. |
+| `tomAtual` | Tom em que a música está agora, com transposição, escala e grafia escolhidas. |
+| `explicarEscala` | Explica uma escala comparando com a maior ou com a menor natural, a que tiver a mesma terça. |
+| `notasDaEscala` | Nomes das notas de uma escala no tom informado. |
 | `transporTom` | Transpõe um tom em semitons. |
 | `separarPartes` | Separa o arquivo em partes tocáveis: uma por combinação de trilha e canal. |
 | `estimarTom` | Estima o tom da música pelas notas tocadas, sem confiar no que o arquivo declara. Combina o perfil das notas, quanto elas cabem na escala e a nota mais grave do final. |

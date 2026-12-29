@@ -219,7 +219,7 @@ function montarEscala(cat, linha, instr, nivel, op) {
     : cat === "escalas" ? (parcial ? `Cinco notas de ${nomeTonica(ton)} ${menor ? "menor" : "maior"}` : `${nomeTom}${tipo === "sd" ? "" : ", " + NOME_DESENHO[tipo]}`)
     : cromo && cat === "tercas" ? `Fundamental e terça ${cromo === 3 ? "menor" : "maior"}, de meio em meio tom`
     : cromo ? `${CATEGORIAS[cat]} ${cromo === 3 || cromo === 8 ? "menores" : "maiores"} cromáticas` : `${nomeTom}, ${(cat === "tercas" ? NOME_TERCA : NOME_DESENHO)[des2]}${parcial ? " (cinco notas)" : ""}`;
-  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, ...(tipo === "ciclo" || modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
+  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, esc, ...(tipo === "ciclo" || modoNoNome(nomeEsc, menor) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
 }
 
 /** Divide um acorde longo em compassos, para o acompanhamento recomeçar a cada um. */

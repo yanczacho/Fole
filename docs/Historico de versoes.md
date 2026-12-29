@@ -1,12 +1,23 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.2
+versao: 1.1.3
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.3 (29/12/2026)
+
+### Adicionado
+- Botão **Outras escalas**, no modo do tom, com 13 escalas: menor natural, menor harmônica, menor melódica, dórico, frígio, lídio, mixolídio, lócrio, maior harmônica, lídio dominante, espanhola, cigana e bizantina.
+- Ao escolher uma delas, a música muda para aquela escala. O painel explica a diferença em relação à maior ou à menor natural e lista as notas.
+- O nome da escala aparece no tom e na lista de exercícios, como "Ré dórico".
+
+### Alterado
+- Saiu o botão "Natural", que é o mesmo que a escala maior.
+- Nos exercícios de escalas que não são maiores nem menores, "Outras escalas" já vem marcado, com a escala do exercício.
 
 ## 1.1.2 (29/12/2026)
 

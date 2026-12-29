@@ -9,7 +9,7 @@ tags: [fole, testes]
 
 ## Automáticos
 
-`npm test` roda 48 testes em seis arquivos: núcleo, mecânica dos instrumentos, exercícios e músicas, partitura, baixos e tons. Para incluir os MIDIs reais:
+`npm test` roda 53 testes em sete arquivos: núcleo, mecânica dos instrumentos, exercícios e músicas, partitura, baixos, tons e escalas. Para incluir os MIDIs reais:
 
 ```bash
 MIDIS="C:/caminho/dos/midis" npm test
@@ -32,6 +32,7 @@ MIDIS="C:/caminho/dos/midis" npm test
 | Tom | Letra, acidente e modo; a troca de modo muda só terça, sexta e sétima |
 | Tom pré-selecionado | Título e tom combinam em todos os exercícios; sequências usam o acorde de repouso |
 | Terças | Fundamental e terça juntas em todos os níveis e todas cabem na mão no violão |
+| Outras escalas | Cada uma transforma maior, menor e dórico nas notas certas; as músicas continuam tocáveis |
 | Melodias conhecidas | Primeiras notas da Ode, do Minueto, de Für Elise e do Hanon nº 1 |
 
 ## Roteiro manual antes de cada versão
@@ -58,4 +59,6 @@ MIDIS="C:/caminho/dos/midis" npm test
 | 1.1.1 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 41 testes automáticos, 1.485 peças abertas no navegador e 118 verificações de opções |
 | 1.1.1 | 29/12/2026 | PC do usuário | Aberta e usada; correções pedidas entraram na 1.1.2 |
 | 1.1.2 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 48 testes automáticos, 1.485 peças abertas no navegador, 127 verificações de opções e barra conferida em 31.140 posições |
-| 1.1.2 | – | PC do usuário | Pendente |
+| 1.1.2 | – | PC do usuário | Substituída pela 1.1.3 |
+| 1.1.3 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 53 testes automáticos, 1.485 peças abertas no navegador e 144 verificações de opções |
+| 1.1.3 | – | PC do usuário | Pendente |

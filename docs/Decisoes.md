@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.2
+versao: 1.1.3
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -34,7 +34,8 @@ tags: [fole, midi]
 | 29/12/2026 | Um sintetizador para os dois instrumentos | Mantém os dois no mesmo relógio e gasta menos memória | Claude |
 | 29/12/2026 | Violão na horizontal, na ordem da tablatura | A versão vertical não fazia sentido para quem está começando | Você |
 | 29/12/2026 | Tom original é só referência | O tom passa a ser escolhido em três cliques | Você |
-| 29/12/2026 | "Natural" marca escalas que não são maiores nem menores | Com o modo pré-selecionado, Maior e Menor já indicam o original | Claude, a confirmar |
+| 29/12/2026 | "Natural" é a escala maior; as demais ficam em "Outras escalas" | O autor estudou só maior e menor e quer as outras à parte | Você |
+| 29/12/2026 | Só escalas de sete notas em "Outras escalas" | Cada grau da música tem um correspondente. Pentatônica e blues têm menos notas e perderiam parte da melodia | Claude |
 | 29/12/2026 | Terças sempre com fundamental e terça juntas | Pedido do autor | Você |
 | 29/12/2026 | A barra para em cada nota em vez de correr sem parar | Entre duas notas, a barra corrida parecia adiantada | Claude |
 | 29/12/2026 | Menor usa a escala menor harmônica | Mantém o acorde de sétima do quinto grau, comum no repertório popular | Claude |

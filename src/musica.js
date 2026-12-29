@@ -1,6 +1,7 @@
 /**
  * Entendimento musical do arquivo: partes, tom, nomes das notas, mãos, compassos e transposição.
  */
+import { ESCALAS } from "./teoria.js";
 
 const LETRAS = { do: ["Fá", "Dó", "Sol", "Ré", "Lá", "Mi", "Si"], c: ["F", "C", "G", "D", "A", "E", "B"] };
 const ACIDENTE = { "-2": "♭♭", "-1": "♭", 0: "", 1: "♯", 2: "𝄪" };
@@ -24,9 +25,9 @@ export function nomeDaNota(nota, tom, estilo = "do") {
   return "";
 }
 
-/** Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Em modos e escalas simétricas (centro) mostra só a tônica. */
+/** Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Nas outras escalas (centro) mostra o nome dela, como "Ré dórico". */
 export function nomeDoTom(tom, estilo = "do") {
-  if (tom.centro) return nomeDaNota(tom.tonica, tom, estilo);
+  if (tom.centro) return nomeDaNota(tom.tonica, tom, estilo) + (tom.esc ? ` ${ESCALAS[tom.esc][0].replace(/ \(.*/, "")}` : "");
   return nomeDaNota(tom.tonica, tom, estilo) + (estilo === "c" ? (tom.menor ? "m" : "") : tom.menor ? " menor" : " maior");
 }
 
@@ -37,20 +38,41 @@ export function tomPorNome(letra, acidente, menor) {
   return Math.abs(s) <= 7 ? { ...t, arm: s } : t;
 }
 
-/** Quanto cada grau muda ao passar de maior para menor ou de menor para maior. */
-const PARA_MENOR = { 4: -1, 9: -1 }, PARA_MAIOR = { 3: 1, 8: 1, 10: 1 };
-/** Diz se os ajustes trocam o modo da música, e para qual. */
-export const modoTrocado = cfg => (cfg.modo && (cfg.modo === "menor") !== !!cfg.tom.menor ? cfg.modo : null);
-/** Função que ajusta uma nota original à troca de modo. A sensível fica como está, como na escala menor harmônica. */
-export function trocaDeModo(cfg) {
-  const m = modoTrocado(cfg); if (!m) return () => 0;
-  const t = m === "menor" ? PARA_MENOR : PARA_MAIOR; return nota => t[mod(nota - cfg.tom.tonica, 12)] ?? 0;
+/** Escalas oferecidas em "Outras escalas". Todas têm sete notas, por isso servem para qualquer melodia. */
+export const OUTRAS_ESCALAS = ["menor", "harm", "melod", "dorico", "frigio", "lidio", "mixo", "locrio", "maiorHarm", "lidioDom", "espanhola", "cigana", "bizantina"];
+/** Notas do botão Maior e do botão Menor. O Menor mantém a sétima maior, como na escala menor harmônica. */
+const NOTAS_DO_MODO = { maior: ESCALAS.maior[1], menor: ESCALAS.harm[1] };
+/** Diz se os ajustes trocam a escala da música, e para qual: "maior", "menor" ou uma das outras. */
+export function modoTrocado(cfg) {
+  const m = cfg.modo, t = cfg.tom; if (!m || m === t.esc) return null;
+  return !t.centro && ((m === "maior" && !t.menor) || (m === "menor" && t.menor && !cfg.outra)) ? null : m;
 }
-/** Tom em que a música está agora, com transposição, modo e grafia escolhidos. */
+/** Notas da escala escolhida. Em "Outras escalas", "menor" é a menor natural. */
+const notasDe = cfg => (cfg.outra ? ESCALAS[cfg.modo][1] : NOTAS_DO_MODO[cfg.modo] ?? ESCALAS[cfg.modo]?.[1]);
+/** Função que ajusta uma nota original à troca de escala: cada grau vai para o mesmo grau da escala nova, e as notas de passagem ficam. */
+export function trocaDeModo(cfg) {
+  if (!modoTrocado(cfg)) return () => 0;
+  const { tonica, menor, esc } = cfg.tom, nova = notasDe(cfg), propria = ESCALAS[esc]?.[1], velha = propria?.length === 7 ? propria : ESCALAS[menor ? "menor" : "maior"][1], muda = {};
+  if (menor && propria?.length !== 7) Object.assign(muda, { 9: nova[5] - 9, 11: nova[6] - 11 }); // sexta e sétima elevadas da menor melódica e harmônica
+  velha.forEach((v, g) => (muda[v] = nova[g] - v));
+  return nota => muda[mod(nota - tonica, 12)] ?? 0;
+}
+/** Tom em que a música está agora, com transposição, escala e grafia escolhidas. */
 export function tomAtual(cfg) {
-  const { arm, centro, ...base } = cfg.tom, parado = !cfg.transp && !cfg.modo, m = modoTrocado(cfg), t = { ...base, tonica: mod(base.tonica + cfg.transp, 12), menor: m ? m === "menor" : !!base.menor }; if (centro && !cfg.modo) t.centro = true; if (arm !== undefined && parado) t.arm = arm;
+  const { arm, ...base } = cfg.tom, m = modoTrocado(cfg), t = { ...base, tonica: mod(base.tonica + cfg.transp, 12), menor: !!base.menor };
+  if (m) { const n = notasDe(cfg); t.menor = n.includes(3) && !n.includes(4); delete t.centro; delete t.esc; if (cfg.outra || !NOTAS_DO_MODO[m]) Object.assign(t, { centro: true, esc: m }); }
+  else if (arm !== undefined && !cfg.transp) t.arm = arm;
   const g = cfg.grafia && tomPorNome(cfg.grafia.letra, cfg.grafia.ac, t.menor); return g && g.tonica === t.tonica && g.arm !== undefined ? { ...t, arm: g.arm } : t;
 }
+/** Explica uma escala comparando com a maior ou com a menor natural, a que tiver a mesma terça. */
+export function explicarEscala(esc) {
+  const n = ESCALAS[esc][1], menor = n.includes(3), base = ESCALAS[menor ? "menor" : "maior"][1], NOMES = ["tônica", "segunda", "terça", "quarta", "quinta", "sexta", "sétima"], dif = n.map((x, i) => [NOMES[i], x - base[i]]).filter(x => x[1]);
+  if (!dif.length) return "Como a maior, com a terça, a sexta e a sétima meio tom abaixo.";
+  const lista = d => dif.filter(x => x[1] === d).map(x => "a " + x[0]), junta = l => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l[0]);
+  return `Como a ${menor ? "menor natural" : "maior"}, com ${[[1, "acima"], [-1, "abaixo"]].filter(([d]) => lista(d).length).map(([d, t]) => `${junta(lista(d))} meio tom ${t}`).join(" e ")}.`;
+}
+/** Nomes das notas de uma escala no tom informado. */
+export const notasDaEscala = (tom, notas, estilo) => notas.map(n => nomeDaNota(tom.tonica + n, tom, estilo)).join(" ");
 
 /** Transpõe um tom em semitons. */
 export const transporTom = (tom, semitons) => ({ ...tom, tonica: mod(tom.tonica + semitons, 12) });
