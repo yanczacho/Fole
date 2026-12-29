@@ -1,8 +1,8 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.0.0
-atualizado: 2026-12-22
+versao: 1.1.0
+atualizado: 2026-12-29
 tags: [fole, midi]
 ---
 
@@ -24,6 +24,14 @@ tags: [fole, midi]
 | 22/12/2026 | Repositório público no GitHub | Escolha do autor. Os MIDIs pessoais ficam fora do repositório | Você |
 | 22/12/2026 | Banco de sons incluído no repositório | A licença do GeneralUser GS permite distribuí-lo em projetos de software | Claude |
 | 22/12/2026 | Código ainda sem licença de código aberto | Definição pendente do autor | A definir |
+| 29/12/2026 | Partitura adiantada da 1.3 para a 1.1 | Pedido do autor | Você |
+| 29/12/2026 | Entrada do teclado e pontuação ficam para a 1.2 | Depende do adaptador USB-MIDI | Você |
+| 29/12/2026 | Acordeon-piano, com 80 ou 120 baixos | O autor usa uma Todeschini Super 5 de 80 baixos | Você |
+| 29/12/2026 | Repertório: clássicos; valsas, polcas e tangos antigos; folclore gaúcho e brasileiro | Escolha do autor. Só obras em domínio público, porque o repositório é público | Você |
+| 29/12/2026 | Três modos de dois instrumentos | Servem para duas pessoas juntas, duas separadas e uma comparando | Você |
+| 29/12/2026 | Exercícios gerados por regras, não gravados um a um | Permite conferir todos automaticamente e trocar de tom ou de baixaria | Claude |
+| 29/12/2026 | VexFlow para a partitura e código próprio para as tablaturas | VexFlow funciona sem internet e tem licença livre; tablatura de teclado e acordeon não existe pronta | Claude |
+| 29/12/2026 | Um sintetizador para os dois instrumentos | Mantém os dois no mesmo relógio e gasta menos memória | Claude |
 
 ## Componentes de terceiros
 
@@ -31,6 +39,9 @@ tags: [fole, midi]
 |---|---|---|---|
 | GeneralUser GS | 2.0.3 | Própria, uso livre | Sons dos instrumentos |
 | SpessaSynth (lib e core) | 4.4 | Apache 2.0 | Sintetizador |
+| VexFlow | 5.12 | MIT | Partitura |
+| Bravura e Academico | – | SIL OFL 1.1 | Símbolos e números da partitura |
+| Partituras da Mutopia | – | CC0 | Notas de sete músicas |
 | Sofia Sans | 5 | SIL OFL 1.1 | Letra da interface |
 
 Os textos das licenças estão na pasta `vendor` do código.

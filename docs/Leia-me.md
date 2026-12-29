@@ -1,20 +1,21 @@
 ---
 tipo: índice
 sistema: Fole
-versao: 1.0.0
-atualizado: 2026-12-22
+versao: 1.1.0
+atualizado: 2026-12-29
 tags: [fole, midi]
 ---
 
 # Fole
 
-Programa pessoal para praticar músicas em MIDI com notas caindo, escolha de mãos e mudança de tom. Roda no PC, sem internet, num único arquivo: `Fole.html`.
+Programa pessoal para treinar músicas em MIDI e aprender violão, teclado e acordeon, com notas caindo, partitura e tablatura. Roda no PC, sem internet, num único arquivo: `Fole.html`.
 
 ## Documentos
 
 - [Histórico de versões](<Historico de versoes.md>): o que entrou, mudou ou foi corrigido em cada versão.
 - [Linha do tempo](<Linha do tempo.md>): datas e marcos do projeto.
 - [Recursos](<Recursos.md>): o que o programa faz e em que versão cada recurso entrou.
+- [Músicas](<Musicas.md>): fontes, créditos e limites das adaptações.
 - [Funções do código](<Funcoes do codigo.md>): lista técnica gerada automaticamente.
 - [Decisões](<Decisoes.md>): escolhas do projeto e os motivos.
 - [Roteiro](<Processo/Roteiro.md>): o que vem em cada versão.
@@ -22,6 +23,7 @@ Programa pessoal para praticar músicas em MIDI com notas caindo, escolha de mã
 - [Problemas conhecidos](<Processo/Problemas conhecidos.md>): defeitos e limitações em aberto.
 - [Testes](<Processo/Testes.md>): como testar e resultados.
 - [Fluxo de trabalho](<Processo/Fluxo de trabalho.md>): da ideia à versão publicada.
+- [Versão 1.1.0](<Versoes/2026-12-29 - Fole - Versao 1.1.0.md>): registro técnico da versão.
 - [Versão 1.0.0](<Versoes/2026-12-17 - Fole - Versao 1.0.0.md>): registro técnico da versão.
 
 ## Como abrir

@@ -17,18 +17,20 @@ export function armadura(tom) {
 
 /** Nome de uma nota com o acidente correto para o tom (Fá♯ em Sol maior, Sol♭ em Ré♭ maior). */
 export function nomeDaNota(nota, tom, estilo = "do") {
-  const s = armadura(tom), pc = mod(nota, 12);
+  // Em tons menores, os acidentes comuns são os sustenidos da sensível e do quarto grau.
+  const s = armadura(tom) + (tom.menor ? 1 : 0), pc = mod(nota, 12);
   for (let f = s - 3; f <= s + 8; f++) if (mod(f * 7, 12) === pc) return LETRAS[estilo][mod(f + 1, 7)] + (ACIDENTE[Math.floor((f + 1) / 7)] ?? "");
   return "";
 }
 
-/** Nome por extenso de um tom, como "Sol maior" ou "Dó menor". */
+/** Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Em modos e escalas simétricas (centro) mostra só a tônica. */
 export function nomeDoTom(tom, estilo = "do") {
+  if (tom.centro) return nomeDaNota(tom.tonica, tom, estilo);
   return nomeDaNota(tom.tonica, tom, estilo) + (estilo === "c" ? (tom.menor ? "m" : "") : tom.menor ? " menor" : " maior");
 }
 
 /** Transpõe um tom em semitons. */
-export const transporTom = (tom, semitons) => ({ tonica: mod(tom.tonica + semitons, 12), menor: tom.menor });
+export const transporTom = (tom, semitons) => ({ ...tom, tonica: mod(tom.tonica + semitons, 12) });
 
 /** Separa o arquivo em partes tocáveis: uma por combinação de trilha e canal. */
 export function separarPartes(midi) {
@@ -151,6 +153,7 @@ export function melhorCorte(parte) {
 export function acharGrade(midi, partes) {
   const T = midi.ppq, normal = { origem: 0, escala: 1, corrigida: false };
   const todas = midi.notas, perto = (t, g) => Math.abs(t - Math.round(t / g) * g);
+  if (todas.length < 200) return normal;
   const noLugar = todas.filter(n => Math.min(perto(n.tick, T / 4), perto(n.tick, T / 3)) <= T * 0.03).length / todas.length;
   if (noLugar >= 0.6 || todas.length < 200) return normal;
   const ritmo = partes.filter(p => p.bateria || (p.programa >= 24 && p.programa < 40));
@@ -186,7 +189,7 @@ export function montarCompassos(midi, grade, escolha = null, desloc = 0) {
     if (!grade.corrigida) while (i + 1 < formulas.length && formulas[i + 1].tick <= t + 1) i++;
     const f = formulas[i], tb = tamBat(f), batidas = [];
     for (let k = 0; k < f.num; k++) batidas.push(midi.tempo.seg(Math.max(0, t + k * tb)) + Math.min(0, t + k * tb) * 0);
-    lista.push({ seg: midi.tempo.seg(Math.max(0, t)), batidas, num: f.num, den: f.den });
+    lista.push({ tick: t, seg: midi.tempo.seg(Math.max(0, t)), batidas, num: f.num, den: f.den });
     t += tam(f);
   }
   lista.fim = midi.tempo.seg(t);
@@ -208,21 +211,21 @@ export function aplicarAjustes(musica, cfg) {
     for (const n of p.notas) {
       let nota = n.nota;
       if (!p.bateria) { nota += cfg.transp + aj.oitava * 12; while (nota > 127) nota -= 12; while (nota < 0) nota += 12; }
-      saida.push({ ini: n.ini, fim: n.fim, nota, vel: n.vel, parte: indice, mao: p.bateria ? null : maoDaNota(aj, n.nota) });
+      saida.push({ ...n, nota, parte: indice, mao: p.bateria ? null : maoDaNota(aj, n.nota) });
     }
   });
   return saida.sort((a, b) => a.ini - b.ini || a.nota - b.nota);
 }
 
 /** Conta, por mão, quantas notas não existem no teclado do usuário numa dada transposição. */
-export function foraDoTeclado(musica, cfg, transp, primeira, teclas) {
+export function foraDoTeclado(musica, cfg, transp, primeira, teclas, maos = "DE") {
   const r = { D: 0, E: 0, abaixo: 0, acima: 0 }, ult = primeira + teclas - 1;
   for (const p of musica.partes) {
     const aj = cfg.partes[p.id];
     if (p.bateria || !"DEX".includes(aj.papel)) continue;
     for (const n of p.notas) {
       const k = n.nota + transp + aj.oitava * 12;
-      if (k < primeira || k > ult) { r[maoDaNota(aj, n.nota)]++; k < primeira ? r.abaixo++ : r.acima++; }
+      if ((k < primeira || k > ult) && maos.includes(maoDaNota(aj, n.nota))) { r[maoDaNota(aj, n.nota)]++; k < primeira ? r.abaixo++ : r.acima++; }
     }
   }
   return r;

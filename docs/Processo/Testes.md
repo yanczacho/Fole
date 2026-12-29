@@ -1,7 +1,7 @@
 ---
 tipo: testes
 sistema: Fole
-atualizado: 2026-12-22
+atualizado: 2026-12-29
 tags: [fole, testes]
 ---
 
@@ -9,7 +9,7 @@ tags: [fole, testes]
 
 ## Automáticos
 
-`npm test` roda os testes do núcleo (`tests/nucleo.test.js`). Para incluir os MIDIs reais:
+`npm test` roda 34 testes em quatro arquivos: núcleo, mecânica dos instrumentos, exercícios e músicas, e partitura. Para incluir os MIDIs reais:
 
 ```bash
 MIDIS="C:/caminho/dos/midis" npm test
@@ -24,6 +24,11 @@ MIDIS="C:/caminho/dos/midis" npm test
 | Nomes das notas | Acidentes corretos em todos os tons |
 | Transposição | Melodia sobe, bateria não muda |
 | Arquivo inválido | Mensagem em português |
+| Exercícios | 15 por nível, em 5 níveis e 5 tipos, nos 3 instrumentos: extensão, corda e casa, botões e títulos sem repetição |
+| Músicas | 15 em 3 níveis por instrumento, com os mesmos compassos e tom nos três |
+| Partitura | Todo compasso soma a duração certa e nenhuma nota se perde, nas 1.260 peças |
+| Adaptação | Cada exercício adaptado aos outros dois instrumentos continua tocável |
+| Melodias conhecidas | Primeiras notas da Ode, do Minueto, de Für Elise e do Hanon nº 1 |
 
 ## Roteiro manual antes de cada versão
 
@@ -34,6 +39,9 @@ MIDIS="C:/caminho/dos/midis" npm test
 5. Praticar cada mão com o som da mão em "Sem som".
 6. Repetir um trecho arrastando na linha do tempo.
 7. Fechar e reabrir: os ajustes continuam.
+8. Em Aprender, abrir um exercício e uma música de cada instrumento, com partitura e tablatura.
+9. Passar pelos três modos de dois instrumentos e pelas duas divisões de tela.
+10. Trocar os seis temas e recolher o menu.
 
 ## Resultados
 
@@ -41,3 +49,5 @@ MIDIS="C:/caminho/dos/midis" npm test
 |---|---|---|---|
 | 1.0.0 | 17/12/2026 | Chromium e Chrome no Linux (desenvolvimento) | Aprovado |
 | 1.0.0 | – | PC do usuário | Pendente |
+| 1.1.0 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 34 testes automáticos, 1.260 peças abertas no navegador e 91 verificações de opções |
+| 1.1.0 | – | PC do usuário | Pendente |

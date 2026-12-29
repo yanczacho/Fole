@@ -1,7 +1,7 @@
 ---
 tipo: problemas
 sistema: Fole
-atualizado: 2026-12-22
+atualizado: 2026-12-29
 tags: [fole, problemas]
 ---
 
@@ -14,10 +14,14 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 | Considera um único tom por música | 1.0.0 | Aberto | Corrigir o tom manualmente |
 | A estimativa de tom e a sugestão de mãos podem errar | 1.0.0 | Aberto | Corrigir em "Tom original" e nas partes |
 | Ajustes ficam presos ao navegador usado | 1.0.0 | Aberto | Usar sempre o mesmo navegador |
-| Partitura da Cana Verde será aproximada (tocada livremente) | 1.0.0 | Aberto | Nenhum por enquanto |
+| Partitura de MIDIs tocados livremente (ex.: Cana Verde) é aproximada | 1.1.0 | Aberto | Usar as notas caindo como referência |
+| No violão, parte das notas de MIDIs cheios não cabe na mão e não aparece | 1.1.0 | Limite do instrumento | O programa avisa quantas; praticar só a melodia |
+| Dedos do teclado somem ao transpor um exercício | 1.1.0 | Aberto | Usar o tom original para ver os dedos |
+| Com partitura, tablatura e notas caindo juntas numa tela baixa, tudo fica pequeno | 1.1.0 | Aberto | Recolher o menu, arrastar a divisória ou desligar uma das vistas |
 
 ## A confirmar pelo usuário
 
 - Funcionamento no PC (Chrome ou Edge).
 - Tom de Polquinha e Cana Verde (o programa usa Sol maior).
+- Digitação e arranjos do violão e do acordeon, tocando no instrumento.
 - Mãos sugeridas para cada música.

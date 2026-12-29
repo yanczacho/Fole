@@ -5,14 +5,12 @@
 import { WorkletSynthesizer } from "spessasynth_lib";
 
 const ANTECEDENCIA = 0.14, PASSO_MS = 25;
-const CANAL_METRONOMO = 0, CANAL_RESERVA = 1, PRIMEIRO_CANAL = 2;
+const CANAL_METRONOMO = 0, PRIMEIRO_CANAL = 2;
 
-export class Motor {
-  constructor() {
-    this.canais = []; this.eventos = []; this.i = 0; this.ativas = new Map(); this.ancoras = [{ t: 0, pos: 0 }];
-    this.tocando = false; this.velocidade = 1; this.laco = null; this.fim = 0; this.parada = 0; this.metronomo = false; this.cliques = [];
-    this.aoTerminar = () => {}; this.volume = 0.8;
-  }
+/** Sintetizador único do programa. Cada treino usa o seu Motor, e todos tocam por aqui. */
+export class Som {
+  constructor() { this.motores = []; this.livre = PRIMEIRO_CANAL; this.volume = 0.8; this.pronto = false; }
+
 
   /** Prepara o áudio e carrega o banco de sons padrão. */
   async iniciar(motorBase64, banco) {
@@ -32,31 +30,63 @@ export class Motor {
 
   /** Põe outro SoundFont na frente do padrão; instrumentos que faltarem nele continuam vindo do padrão. */
   async carregarBancoExtra(banco) {
-    this.pausar();
+    this.pausarTudo();
     await this.synth.soundBankManager.addSoundBank(banco, "extra");
     this.synth.soundBankManager.priorityOrder = ["extra", "padrao"];
-    this.prepararCanais(this.canais);
+    this.motores.forEach(m => m.prepararCanais(m.canais));
   }
 
   /** Volta a usar só o banco de sons padrão. */
-  async removerBancoExtra() { this.pausar(); await this.synth.soundBankManager.deleteSoundBank("extra"); this.prepararCanais(this.canais); }
+  async removerBancoExtra() { this.pausarTudo(); await this.synth.soundBankManager.deleteSoundBank("extra"); this.motores.forEach(m => m.prepararCanais(m.canais)); }
 
   definirVolume(v) { this.volume = v; if (this.saida) this.saida.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
+
+  pausarTudo() { this.motores.forEach(m => m.pausar()); }
+
+  /** Reserva um canal do sintetizador. */
+  novoCanal() { return this.livre++; }
+
+  /** Pede canais novos ao sintetizador e espera ele confirmar. O pedido é assíncrono: a lista só cresce depois da resposta. */
+  async garantirCanais(n) {
+    this.pedidos ??= this.synth.midiChannels.length;
+    while (this.pedidos < n) { this.synth.addNewChannel(); this.pedidos++; }
+    for (let k = 0; k < 200 && this.synth.midiChannels.length < n; k++) await new Promise(r => setTimeout(r, 10));
+  }
+
+  clique(tipo, time) {
+    this.synth.noteOn(CANAL_METRONOMO, tipo === 2 ? 76 : 77, tipo === 2 ? 120 : 90, { time });
+    this.synth.noteOff(CANAL_METRONOMO, tipo === 2 ? 76 : 77, { time: time + 0.08 });
+  }
+}
+
+/** Toca uma música, ou duas partes sincronizadas dela, com posição, velocidade e repetição próprias. */
+export class Motor {
+  constructor(som) {
+    this.som = som; som.motores.push(this); this.mapa = [];
+    this.canais = []; this.eventos = []; this.i = 0; this.ativas = new Map(); this.ancoras = [{ t: 0, pos: 0 }];
+    this.tocando = false; this.velocidade = 1; this.laco = null; this.fim = 0; this.parada = 0; this.metronomo = false; this.cliques = [];
+    this.aoTerminar = () => {};
+  }
+  get ctx() { return this.som.ctx; }
+  get synth() { return this.som.synth; }
+  get pronto() { return this.som.pronto; }
 
   /** Define os canais da música: bateria ou não, controles do arquivo, volume e instrumento escolhido. */
   prepararCanais(canais) {
     this.canais = canais;
     if (!this.pronto) return;
-    while (this.synth.midiChannels.length < PRIMEIRO_CANAL + canais.length) this.synth.addNewChannel();
+    while (this.mapa.length < canais.length) this.mapa.push(this.som.novoCanal());
+    const precisa = Math.max(-1, ...this.mapa.slice(0, canais.length)) + 1;
+    if (precisa > this.synth.midiChannels.length) { this.som.garantirCanais(precisa).then(() => { if (this.canais === canais && precisa <= this.synth.midiChannels.length) { this.prepararCanais(canais); if (this.tocando) this.irPara(this.posicao()); } }); return; }
     canais.forEach((c, k) => {
-      const ch = this.synth.midiChannels[PRIMEIRO_CANAL + k];
+      const ch = this.synth.midiChannels[this.mapa[k]];
       ch.setDrums(!!c.bateria); ch.setSystemParameter("gain", c.volume);
     });
     this.aplicarEstado(this.posicao(), this.ctx.currentTime);
   }
 
   /** Muda o volume de uma parte sem interromper a música. */
-  volumeDoCanal(k, v) { if (this.canais[k]) this.canais[k].volume = v; this.synth?.midiChannels[PRIMEIRO_CANAL + k]?.setSystemParameter("gain", v); }
+  volumeDoCanal(k, v) { if (this.canais[k]) this.canais[k].volume = v; this.synth?.midiChannels[this.mapa[k]]?.setSystemParameter("gain", v); }
 
   /** Troca as notas agendadas (por exemplo, ao transpor) mantendo a posição atual. */
   definirNotas(notas, fim, cliques) {
@@ -91,7 +121,7 @@ export class Motor {
     if (this.parada >= this.fim - 0.02) this.parada = this.laco ? this.laco.a : 0;
     let t0 = this.ctx.currentTime + 0.06;
     if (contagem) {
-      for (let k = 0; k < contagem.batidas; k++) this.clique(k === 0 ? 2 : 1, t0 + (k * contagem.intervalo) / this.velocidade);
+      for (let k = 0; k < contagem.batidas; k++) this.som.clique(k === 0 ? 2 : 1, t0 + (k * contagem.intervalo) / this.velocidade);
       t0 += (contagem.batidas * contagem.intervalo) / this.velocidade;
     }
     this.comecarEm(this.parada, t0);
@@ -122,12 +152,12 @@ export class Motor {
 
   silenciar() {
     const t = this.ctx.currentTime;
-    for (const [chave] of this.ativas) this.synth.noteOff(PRIMEIRO_CANAL + (chave >> 7), chave & 127);
+    for (const [chave] of this.ativas) this.synth.noteOff(this.mapa[chave >> 7], chave & 127);
     this.ativas.clear();
     // As notas já agendadas para os próximos milissegundos também precisam parar.
-    for (let k = 0; k < this.canais.length; k++) for (const q of [0, ANTECEDENCIA + 0.02]) {
-      this.synth.controllerChange(PRIMEIRO_CANAL + k, 64, 0, { time: t + q });
-      this.synth.controllerChange(PRIMEIRO_CANAL + k, 123, 0, { time: t + q });
+    for (let k = 0; k < this.canais.length; k++) if (this.mapa[k] < this.synth.midiChannels.length) for (const q of [0, ANTECEDENCIA + 0.02]) {
+      this.synth.controllerChange(this.mapa[k], 64, 0, { time: t + q });
+      this.synth.controllerChange(this.mapa[k], 123, 0, { time: t + q });
     }
     this.synth.controllerChange(CANAL_METRONOMO, 120, 0, { time: t });
   }
@@ -156,7 +186,7 @@ export class Motor {
       while (this.i < this.eventos.length && this.eventos[this.i].seg < fim - 1e-4 && quando(this.eventos[this.i].seg) <= lim) this.enviar(this.eventos[this.i], quando(this.eventos[this.i++].seg));
       const tFim = quando(fim);
       if (tFim > lim) break;
-      for (const [chave] of this.ativas) this.synth.noteOff(PRIMEIRO_CANAL + (chave >> 7), chave & 127, { time: tFim });
+      for (const [chave] of this.ativas) this.synth.noteOff(this.mapa[chave >> 7], chave & 127, { time: tFim });
       this.ativas.clear();
       if (!this.laco) {
         if (agora >= tFim + 0.05) { this.pausar(); this.parada = this.fim; this.aoTerminar(); }
@@ -171,8 +201,8 @@ export class Motor {
 
   enviar(e, time) {
     const op = { time: Math.max(time, this.ctx.currentTime) };
-    if (e.clique) { if (this.metronomo) this.clique(e.clique, op.time); return; }
-    const ch = PRIMEIRO_CANAL + e.canal;
+    if (e.clique) { if (this.metronomo) this.som.clique(e.clique, op.time); return; }
+    const ch = this.mapa[e.canal]; if (ch === undefined || ch >= this.synth.midiChannels.length) return;
     if (e.controle) { if (!(this.canais[e.canal].instrumento && trocaInstrumento(e.controle))) this.enviarControle(ch, e.controle, op); return; }
     const chave = e.canal * 128 + e.nota, q = this.ativas.get(chave) || 0;
     if (e.ordem === 2) { this.synth.noteOn(ch, e.nota, e.vel, op); this.ativas.set(chave, q + 1); }
@@ -186,17 +216,13 @@ export class Motor {
     else if (c.tipo === 0xd0) this.synth.channelPressure(ch, c.d1, op);
   }
 
-  clique(tipo, time) {
-    this.synth.noteOn(CANAL_METRONOMO, tipo === 2 ? 76 : 77, tipo === 2 ? 120 : 90, { time });
-    this.synth.noteOff(CANAL_METRONOMO, tipo === 2 ? 76 : 77, { time: time + 0.08 });
-  }
-
   /** Recompõe instrumento, volume, pedal e afinação de cada canal como estariam naquele ponto da música. */
   aplicarEstado(pos, time) {
     if (!this.pronto) return;
     const op = { time: Math.max(time, this.ctx.currentTime) };
     this.canais.forEach((c, k) => {
-      const ch = PRIMEIRO_CANAL + k, cc = new Map([[7, 100], [10, 64], [11, 127], [1, 0], [64, 0], [91, 40], [93, 0]]);
+      if (!(this.mapa[k] < this.synth.midiChannels.length)) return;
+      const ch = this.mapa[k], cc = new Map([[7, 100], [10, 64], [11, 127], [1, 0], [64, 0], [91, 40], [93, 0]]);
       let programa = c.programaInicial ?? 0, banco = 0, bancoLsb = 0, roda = 8192; const ordem = [];
       for (const x of c.controles) {
         if (x.seg > pos + 1e-4) break;

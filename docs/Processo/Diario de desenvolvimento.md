@@ -1,13 +1,22 @@
 ---
 tipo: diário
 sistema: Fole
-atualizado: 2026-12-22
+atualizado: 2026-12-29
 tags: [fole, diário]
 ---
 
 # Diário de desenvolvimento
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
+
+## 29/12/2026 – Versão 1.1.0
+
+- Conferido que a partitura não existia na 1.0.0; estava no roteiro para a 1.3 e foi adiantada.
+- Definidos com o autor: tipo de acordeon, repertório, modos de dois instrumentos e o que fica para a 1.2.
+- Criados os módulos de teoria, mecânica dos instrumentos, exercícios, repertório, partitura, pistas e temas. O programa principal foi reescrito para ter dois painéis.
+- Sete músicas vieram de edições CC0 da Mutopia. As demais foram transcritas e conferidas com publicações listadas em [Músicas](<../Musicas.md>).
+- Defeitos achados nos testes e corrigidos: travamento com mais de 14 partes no MIDI (existia desde a 1.0.0), tercinas em compassos 3/8 deslocadas na partitura, divisória entre os instrumentos invertida e melodia da Ode à Alegria com uma nota de outra voz.
+- Testes no Chrome para Linux. Falta o teste no PC do autor.
 
 ## 22/12/2026 – Repositório no GitHub
 

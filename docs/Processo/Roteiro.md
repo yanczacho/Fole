@@ -1,7 +1,7 @@
 ---
 tipo: roteiro
 sistema: Fole
-atualizado: 2026-12-22
+atualizado: 2026-12-29
 tags: [fole, roteiro]
 ---
 
@@ -21,28 +21,32 @@ Estado: ✅ pronto · 🔄 em andamento · ⏳ planejado · ⛔ bloqueado
 | Som com GeneralUser GS, instrumento e volume por parte | ✅ |
 | Velocidade, metrônomo, contagem e repetição | ✅ |
 
-## 1.1 – Teclado conectado (⛔ aguardando adaptador USB-MIDI)
+## 1.1 – Aprender, partitura e dois instrumentos (✅ 29/12/2026)
 
 | Item | Estado |
 |---|---|
-| Ler o CTK-496 pela Web MIDI | ⏳ |
+| Tela inicial com Treinar e Aprender | ✅ |
+| Exercícios em cinco níveis para violão, teclado e acordeon | ✅ |
+| 15 músicas por instrumento em três níveis | ✅ |
+| Partitura e tablatura | ✅ |
+| Dois instrumentos na tela | ✅ |
+| Menu recolhível e temas de cor | ✅ |
+| Teste no PC do autor | 🔄 |
+
+## 1.2 – Teclado conectado e pontuação (⛔ aguardando adaptador USB-MIDI)
+
+| Item | Estado |
+|---|---|
+| Ler o CTK-496 pela Web MIDI, com escolha e teste do dispositivo | ⏳ |
 | Mostrar na tela as teclas tocadas | ⏳ |
 | Modo de espera: a música para até a nota certa | ⏳ |
-| Escolher o dispositivo MIDI e testar a conexão | ⏳ |
+| Pontos por nota certa, tempo e duração, com tolerância ajustável (início em ±100 ms) | ⏳ |
+| Resultado ao fim da música e histórico | ⏳ |
 
-## 1.2 – Pontuação (⏳ depende da 1.1)
-
-| Item | Estado |
-|---|---|
-| Pontos por nota certa, tempo e duração | ⏳ |
-| Tolerância de tempo ajustável (início em ±100 ms) | ⏳ |
-| Resultado ao fim da música e histórico por música | ⏳ |
-
-## 1.3 – Partitura (⏳ pode ser adiantada)
+## 1.3 – MusicXML (⏳)
 
 | Item | Estado |
 |---|---|
-| Partitura no tom escolhido, sincronizada | ⏳ |
 | Abrir arquivos MusicXML | ⏳ |
 
 ## Ideias sem versão

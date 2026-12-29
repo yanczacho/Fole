@@ -1,8 +1,8 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.0.0
-atualizado: 2026-12-17
+versao: 1.1.0
+atualizado: 2026-12-29
 tags: [fole, midi]
 ---
 
@@ -10,15 +10,28 @@ tags: [fole, midi]
 
 | Recurso | Onde fica | Como funciona | Desde |
 |---|---|---|---|
-| Abrir músicas | Tela inicial, "Abrir MIDI" ou arrastar | Lê o arquivo, sugere tom e mãos e guarda na lista. Reabrir o mesmo arquivo recupera os ajustes, mesmo renomeado. | 1.0.0 |
-| Lista de músicas | Clique em "Fole" | Mostra nome, tom atual e duração. "Remover" apaga só da lista. | 1.0.0 |
+| Treinar | Tela inicial ou topo | Abre seus MIDIs para praticar. | 1.1.0 |
+| Aprender | Tela inicial ou topo | Escolha instrumento, assunto e nível. Cada nível tem 15 itens. As setas ao lado do título passam para o anterior ou o próximo. | 1.1.0 |
+| Instrumento | Acima da pista | Teclado, violão ou acordeon. Em Treinar muda só a visualização; o som continua o do arquivo. | 1.1.0 |
+| Mostrar partitura | Acima da pista | Partitura no tom atual, com cursor. Clique num compasso para ir até ele. | 1.1.0 |
+| Mostrar tablatura | Acima da pista | Violão: corda e casa. Teclado: uma linha por oitava. Acordeon: teclas em cima e fileiras de baixos embaixo. | 1.1.0 |
+| Dois juntos | "Instrumentos na tela" | Duas pessoas na mesma música. Cada lado toca tudo, a melodia ou o acompanhamento. | 1.1.0 |
+| Dois para comparar | "Instrumentos na tela" | A mesma música em dois instrumentos. A caixa "Som" escolhe qual soa. | 1.1.0 |
+| Dois treinos separados | "Instrumentos na tela" | Cada lado tem sua música, velocidade e botão de tocar. Clique num lado para ajustá-lo. | 1.1.0 |
+| Divisão da tela | Ao lado de "Instrumentos na tela" | Lado a lado ou um sobre o outro. Arraste as divisórias para mudar os tamanhos. | 1.1.0 |
+| Recolher menu | Botão acima da linha do tempo | Amplia a pista. | 1.1.0 |
+| Temas | Topo, "Tema" | Seis opções de cor. | 1.1.0 |
+| Baixos do acordeon | Painel, "Meu instrumento" | 80 baixos (37 teclas) ou 120 baixos (41 teclas). | 1.1.0 |
+| Mostrar os dedos | Painel, "Tela" | Números dos dedos na pista e na partitura. | 1.1.0 |
+| Abrir músicas | Treinar, "Abrir MIDI" ou arrastar | Lê o arquivo, sugere tom e mãos e guarda na lista. Reabrir o mesmo arquivo recupera os ajustes, mesmo renomeado. | 1.0.0 |
+| Lista de músicas | Treinar | Mostra nome, tom atual e duração. "Remover" apaga só da lista. | 1.0.0 |
 | Escolher o tom | Painel, "Tom" | Clique na tecla do tom. O ponto marca o original. Teclas apagadas têm notas fora do seu teclado. | 1.0.0 |
 | Corrigir o tom do arquivo | Painel, "Tom original" | Não muda o som: corrige o nome do tom e dos acidentes. | 1.0.0 |
 | Mãos | Painel, "Mãos e instrumentos" | Direita, Esquerda, Dividir (a partir de uma tecla), Fundo ou Mudo, por parte. | 1.0.0 |
 | Instrumento, volume e oitava | Dentro de cada parte | Troca o som, ajusta o volume e muda a parte de oitava. | 1.0.0 |
 | Praticar | Barra inferior | Mão direita, esquerda, as duas ou só ouvir. A mão que você não pratica toca sozinha e aparece apagada. | 1.0.0 |
 | Som do que você toca | Barra inferior | Normal, baixo ou sem som. Use "Sem som" ao tocar junto no teclado. | 1.0.0 |
-| Teclado | Painel, "Teclado" | De 25 a 88 teclas e primeira tecla ajustável. Padrão: 61 teclas a partir do Dó 2. | 1.0.0 |
+| Teclado | Painel, "Meu instrumento" | De 25 a 88 teclas e primeira tecla ajustável. Padrão: 61 teclas a partir do Dó 2. | 1.0.0 |
 | Aviso de alcance | Acima das notas | Conta as notas fora do teclado e oferece subir ou descer a mão uma oitava. | 1.0.0 |
 | Repetir trecho | Linha do tempo | Arraste sobre ela ou digite os compassos. | 1.0.0 |
 | Velocidade | Barra inferior | De 25% a 150%, sem mudar o tom. | 1.0.0 |
@@ -37,4 +50,6 @@ tags: [fole, midi]
 | + e − | Subir ou descer um semitom |
 | L | Ligar ou desligar a repetição |
 | M | Ligar ou desligar o metrônomo |
+| B | Recolher ou abrir o menu lateral |
+| P, T e N | Mostrar partitura, tablatura ou notas caindo |
 | Roda do mouse sobre as notas | Avançar ou voltar |

@@ -1,14 +1,14 @@
 # Fole
 
-Programa pessoal para praticar piano com arquivos MIDI: notas caindo, mudança de tom, escolha de mãos e repetição de trechos. Roda no PC, sem internet, num único arquivo HTML.
+Programa pessoal para praticar violão, teclado e acordeon. Treina com arquivos MIDI e ensina com exercícios e músicas em vários níveis, com notas caindo, partitura e tablatura. Roda no PC, sem internet, num único arquivo HTML.
 
-**Versão atual:** 1.0.0 (17/12/2026)
+**Versão atual:** 1.1.0 (29/12/2026)
 
 ## Para usar
 
 1. Baixe o `Fole.html` da página [Releases](https://github.com/yanczacho/Fole/releases) deste repositório.
 2. Abra no Chrome ou no Edge.
-3. Arraste seus arquivos MIDI para a janela.
+3. Escolha **Treinar** para usar seus MIDIs ou **Aprender** para os exercícios e as músicas.
 
 ## Para desenvolver
 
@@ -29,7 +29,7 @@ Os testes que usam MIDIs reais leem a pasta indicada na variável `MIDIS`. Sem e
 | `src/` | Código do programa |
 | `tests/` | Testes automáticos |
 | `tools/` | Geração do `Fole.html`, da lista de funções e do banco de sons |
-| `vendor/` | Banco de sons GeneralUser GS e licenças |
+| `vendor/` | Banco de sons GeneralUser GS e licenças de terceiros |
 | `docs/` | Documentação do projeto |
 
 ## Documentação
@@ -45,9 +45,10 @@ Os testes que usam MIDIs reais leem a pasta indicada na variável `MIDIS`. Sem e
 | [Testes](docs/Processo/Testes.md) | Como testar e o que já foi testado |
 | [Fluxo de trabalho](docs/Processo/Fluxo%20de%20trabalho.md) | Como uma mudança vai da ideia à versão |
 | [Recursos](docs/Recursos.md) | O que o programa faz |
+| [Músicas](docs/Musicas.md) | Fontes, créditos e limites das adaptações |
 | [Decisões](docs/Decisoes.md) | Escolhas e motivos |
 | [Funções do código](docs/Funcoes%20do%20codigo.md) | Lista técnica, gerada pelo build |
 
 ## Licenças
 
-O código deste repositório ainda não tem licença de código aberto: pode ser lido, mas não reutilizado sem autorização do autor. Componentes de terceiros: GeneralUser GS (licença própria), SpessaSynth (Apache 2.0) e Sofia Sans (SIL OFL 1.1). Os textos estão em `vendor/`.
+O código deste repositório ainda não tem licença de código aberto: pode ser lido, mas não reutilizado sem autorização do autor. Componentes de terceiros: GeneralUser GS (licença própria), SpessaSynth (Apache 2.0), VexFlow (MIT), Bravura, Academico e Sofia Sans (SIL OFL 1.1). As músicas e suas fontes estão em [Músicas](docs/Musicas.md). Os textos estão em `vendor/`.

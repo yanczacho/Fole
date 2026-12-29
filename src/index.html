@@ -6,26 +6,67 @@
 <title>Fole</title>
 <style>/*ESTILO*/</style>
 </head>
-<body class="sem-musica">
+<body data-tela="inicio">
 <header class="topo">
-  <button id="irMusicas" class="marca" title="Voltar para suas músicas">Fole</button>
-  <h1 id="titulo"></h1>
+  <button id="irInicio" class="marca" title="Voltar ao início">Fole</button>
+  <nav class="abas" aria-label="Módulos"><button data-ir="treinar">Treinar</button><button data-ir="aprender">Aprender</button></nav>
+  <div class="titulo-linha">
+    <button id="exAnterior" class="bt claro mini" aria-label="Exercício ou música anterior" title="Anterior">‹</button>
+    <h1 id="titulo"></h1>
+    <button id="exProximo" class="bt claro mini" aria-label="Próximo exercício ou música" title="Próximo">›</button>
+  </div>
+  <label class="tema">Tema <select id="tema"></select></label>
   <button id="abrir" class="bt claro">Abrir MIDI</button>
   <button id="ajuda" class="bt liso">Ajuda</button>
   <input id="arquivo" type="file" accept=".mid,.midi,.kar,.rmi" multiple hidden>
 </header>
 
-<section class="inicio" id="inicio">
+<section class="tela inicio" aria-label="Início">
+  <div class="portas">
+    <button class="porta" data-ir="treinar">
+      <canvas id="amostraTreinar" aria-hidden="true"></canvas>
+      <strong>Treinar</strong><span>Abra um MIDI, escolha o tom e pratique a música com as notas caindo.</span>
+    </button>
+    <button class="porta" data-ir="aprender">
+      <canvas id="amostraAprender" aria-hidden="true"></canvas>
+      <strong>Aprender</strong><span>Escalas, terças, sextas, articulação, arpejos e 15 músicas para violão, teclado e acordeon.</span>
+    </button>
+  </div>
+  <div id="blocoRecente" hidden><button id="recente" class="recente"></button></div>
+</section>
+
+<section class="tela treinar" aria-label="Treinar">
+  <p class="destino" hidden></p>
   <div class="soltar" id="soltar">
-    <h2>Abra uma música para praticar</h2>
+    <h2>Abra uma música para treinar</h2>
     <p>Arraste seus arquivos MIDI para cá ou escolha no computador. Pode ser mais de um.</p>
     <button id="abrir2" class="bt claro grande">Escolher arquivos</button>
   </div>
   <div id="blocoMusicas" hidden><h2>Suas músicas</h2><ul id="lista" class="lista"></ul></div>
 </section>
 
+<section class="tela aprender" aria-label="Aprender">
+  <p class="destino" hidden></p>
+  <div class="escolhas">
+    <div class="instrumentos" id="apInstr" role="group" aria-label="Instrumento"></div>
+    <div class="filtros">
+      <div class="segmento grande" id="apTipo" role="group" aria-label="O que estudar"></div>
+      <div class="segmento grande" id="apNivel" role="group" aria-label="Nível"></div>
+    </div>
+  </div>
+  <h2 id="apTitulo"></h2><p id="apTexto" class="apoio"></p>
+  <ol id="apLista" class="lista pecas"></ol>
+</section>
+
 <main class="estudio">
-  <aside class="painel" aria-label="Ajustes da música">
+  <aside class="painel" id="menu" aria-label="Ajustes">
+    <section id="secPeca" hidden>
+      <h2 id="pecaTipo"></h2>
+      <p id="pecaTitulo" class="peca-titulo"></p>
+      <p id="pecaAutor" class="nota"></p>
+      <p id="pecaDica"></p>
+      <button id="verLista" class="bt liso">Escolher outro</button>
+    </section>
     <section>
       <h2>Tom</h2>
       <div id="tomAtual" class="tom-atual"></div>
@@ -45,18 +86,27 @@
       <div id="partes"></div>
       <button id="sugerir" class="bt liso">Refazer sugestão de mãos</button>
     </section>
-    <section>
-      <h2>Teclado</h2>
-      <label class="campo">Tamanho <select id="teclas"></select></label>
-      <label class="campo">Primeira tecla <select id="primeira"></select></label>
+    <section id="secInstrumento">
+      <h2>Meu instrumento</h2>
+      <div data-de="teclado">
+        <label class="campo">Teclas <select id="teclas"></select></label>
+        <label class="campo">Primeira tecla <select id="primeira"></select></label>
+      </div>
+      <div data-de="acordeon">
+        <div class="campo"><span>Baixos</span><div class="segmento" id="baixos"><button data-v="80">80 baixos</button><button data-v="120">120 baixos</button></div></div>
+        <p id="notaBaixos" class="nota"></p>
+      </div>
+      <div data-de="violao"><p class="nota">Seis cordas, afinação padrão (Mi, Lá, Ré, Sol, Si, Mi), até a 19ª casa.</p></div>
     </section>
     <section>
       <h2>Tela</h2>
       <label class="campo">Nomes das notas <select id="nomes"><option value="do">Dó, Ré, Mi</option><option value="c">C, D, E</option><option value="nao">Não mostrar</option></select></label>
       <label class="campo">Zoom das notas <input id="espaco" type="range" min="50" max="400" step="10"></label>
+      <label class="campo">Tamanho da partitura <input id="zoomFolha" type="range" min="0.6" max="1.8" step="0.1"></label>
+      <label class="marcar"><input id="dedos" type="checkbox"> Mostrar os dedos</label>
       <label class="marcar"><input id="verFundo" type="checkbox"> Mostrar as notas do fundo</label>
     </section>
-    <section>
+    <section id="secCompasso">
       <h2>Compasso</h2>
       <label class="campo">Fórmula <select id="formula"><option value="">Do arquivo</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select></label>
       <div class="campo"><span>Primeiro tempo</span><span class="par"><button class="bt" data-batida="-1" aria-label="Adiantar uma batida">‹</button><output id="desloc">0</output><button class="bt" data-batida="1" aria-label="Atrasar uma batida">›</button></span></div>
@@ -71,6 +121,12 @@
   </aside>
 
   <section class="area">
+    <div class="ferramentas">
+      <button id="recolher" class="bt claro" aria-expanded="true" aria-controls="menu"></button>
+      <label class="tela-dupla">Instrumentos na tela <select id="modo"><option value="um">Um</option><option value="juntos">Dois juntos, na mesma música</option><option value="comparar">Dois para comparar</option><option value="separados">Dois treinos separados</option></select></label>
+      <div class="segmento" id="divisao" role="group" aria-label="Divisão da tela"><button data-v="lado">Lado a lado</button><button data-v="pilha">Um sobre o outro</button></div>
+      <button id="trocarLados" class="bt claro">Trocar de lugar</button>
+    </div>
     <div class="trecho">
       <canvas id="linha" aria-label="Linha do tempo: clique para ir a um ponto, arraste para escolher um trecho"></canvas>
       <div class="repetir">
@@ -79,7 +135,7 @@
       </div>
     </div>
     <div id="aviso" class="aviso" role="status" hidden></div>
-    <div class="moldura"><canvas id="palco"></canvas><div id="contagem" class="contagem" aria-hidden="true"></div></div>
+    <div class="paineis" id="paineis"></div>
   </section>
 
   <footer class="barra">
@@ -88,7 +144,7 @@
       <button id="tocar" class="tocar" aria-label="Tocar" title="Tocar ou pausar (espaço)"><svg viewBox="0 0 20 20"><path id="icone" d="M5 2.5v15l12.5-7.5z"/></svg></button>
       <div class="tempo"><output id="relogio">0:00</output><span id="compassoAtual"></span></div>
     </div>
-    <fieldset><legend>Praticar</legend>
+    <fieldset><legend id="legPraticar">Praticar</legend>
       <div class="segmento" id="praticar"><button data-v="D">Mão direita</button><button data-v="E">Mão esquerda</button><button data-v="DE">As duas</button><button data-v="">Só ouvir</button></div>
     </fieldset>
     <label class="campo-barra" id="campoSom">Som do que você toca <select id="somMao"><option value="1">Normal</option><option value="0.35">Baixo</option><option value="0">Sem som</option></select></label>
@@ -105,18 +161,22 @@
   <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
   <h2>Como usar o Fole</h2>
   <dl>
-    <dt>Aprender em outro tom</dt><dd>Clique na tecla do tom desejado. Teclas apagadas são tons em que alguma nota fica fora do seu teclado.</dd>
-    <dt>Escolher as mãos</dt><dd>Em cada parte, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>
-    <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu teclado, deixe o som da sua mão em “Sem som”.</dd>
+    <dt>Treinar</dt><dd>Abra um MIDI. Clique na tecla do tom desejado para transpor. Teclas apagadas são tons em que alguma nota fica fora do seu instrumento.</dd>
+    <dt>Aprender</dt><dd>Escolha o instrumento, o assunto e o nível. Cada nível tem 15 exercícios. Em Músicas há 15 peças em três níveis.</dd>
+    <dt>Partitura e tablatura</dt><dd>Marque “Mostrar partitura” e “Mostrar tablatura” acima da pista. Clique num compasso para ir até ele. Arraste a divisória para mudar os tamanhos.</dd>
+    <dt>Escolher as mãos</dt><dd>Em cada parte do MIDI, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>
+    <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu instrumento, deixe o som da sua mão em “Sem som”.</dd>
+    <dt>Dois instrumentos</dt><dd>“Dois juntos” serve para duas pessoas na mesma música, cada uma com sua parte. “Dois para comparar” mostra a mesma música em dois instrumentos. “Dois treinos separados” deixa cada lado com sua música e seu botão de tocar. Clique num lado para ajustá-lo.</dd>
     <dt>Repetir um trecho</dt><dd>Arraste sobre a linha do tempo ou digite os compassos.</dd>
   </dl>
   <h3>Atalhos</h3>
   <table><tbody>
     <tr><td><kbd>Espaço</kbd></td><td>Tocar ou pausar</td></tr><tr><td><kbd>Home</kbd></td><td>Voltar ao início</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Compasso anterior ou próximo</td></tr><tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Subir ou descer um semitom</td></tr>
+    <tr><td><kbd>B</kbd></td><td>Recolher ou abrir o menu lateral</td></tr><tr><td><kbd>P</kbd> <kbd>T</kbd> <kbd>N</kbd></td><td>Mostrar partitura, tablatura ou notas caindo</td></tr>
     <tr><td><kbd>L</kbd></td><td>Ligar ou desligar a repetição</td></tr><tr><td><kbd>M</kbd></td><td>Ligar ou desligar o metrônomo</td></tr>
   </tbody></table>
-  <p class="nota">Versão /*VERSAO*/. Suas músicas e ajustes ficam só neste navegador.</p>
+  <p class="nota">Versão /*VERSAO*/. Sons: GeneralUser GS. Partitura: VexFlow. As fontes das músicas estão na documentação do projeto. Suas músicas e ajustes ficam só neste navegador.</p>
 </dialog>
 <div id="recado" class="recado" role="alert" hidden></div>
 <script type="text/plain" id="dadosSom">/*BANCO*/</script>

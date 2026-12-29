@@ -1,8 +1,8 @@
 ---
 tipo: linha do tempo
 sistema: Fole
-versao: 1.0.0
-atualizado: 2026-12-22
+versao: 1.1.0
+atualizado: 2026-12-29
 tags: [fole, midi]
 ---
 
@@ -18,13 +18,14 @@ tags: [fole, midi]
 | 17/12/2026 22:23 | Início aprovado | Primeira versão com GeneralUser GS e documentação contínua. |
 | 17/12/2026 | Versão 1.0.0 | Notas caindo, transposição, mãos, instrumentos e repetição. |
 | 22/12/2026 | Repositório no GitHub | Código e documentação no repositório público `yanczacho/Fole`. |
+| 29/12/2026 | Pedido da 1.1.0 | Partitura, tablatura, módulos Treinar e Aprender, dois instrumentos, menu recolhível e temas. |
+| 29/12/2026 | Versão 1.1.0 | 1.125 exercícios, 15 músicas por instrumento e as opções pedidas. Testada no Chrome para Linux. |
 
 ## Planejado
 
 | Versão | Conteúdo | Depende de |
 |---|---|---|
-| 1.1 | Entrada do CTK-496, modo de espera e teclas tocadas na tela | Adaptador USB-MIDI de 5 pinos |
-| 1.2 | Pontuação por nota, tempo e duração, com tolerância ajustável (início em ±100 ms) e histórico | 1.1 |
-| 1.3 | Partitura no tom escolhido e abertura de MusicXML | Não depende do teclado |
+| 1.2 | Entrada do CTK-496, modo de espera, teclas tocadas na tela e pontuação por nota, tempo e duração, com tolerância ajustável (início em ±100 ms) | Adaptador USB-MIDI de 5 pinos |
+| 1.3 | Abertura de MusicXML | Não depende do teclado |
 
 As versões planejadas não têm data definida.

@@ -1,12 +1,43 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.0.0
-atualizado: 2026-12-17
+versao: 1.1.0
+atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.0 (29/12/2026)
+
+### Adicionado
+- Tela inicial com dois caminhos: **Treinar** (seus MIDIs) e **Aprender** (exercícios e músicas).
+- **Aprender:** escalas, terças, sextas, articulação e arpejos para violão, teclado e acordeon, com 15 exercícios em cada um dos cinco níveis (1.125 no total).
+- 15 músicas adaptadas para cada instrumento, em três níveis: Fácil, Intermediário e Original adaptado.
+- **Mostrar partitura**, sincronizada, com clique para ir ao compasso e tamanho ajustável.
+- **Mostrar tablatura** para violão (cordas e casas), teclado (oitavas) e acordeon (teclas e fileiras de baixos).
+- Pista do violão, com as seis cordas e o braço, e pista do acordeon, com teclas e botões da baixaria (80 ou 120 baixos).
+- Qualquer MIDI pode ser visto nos três instrumentos.
+- **Dois instrumentos na tela**, em três modos: juntos na mesma música, para comparar, ou treinos separados. Divisão lado a lado ou um sobre o outro, com proporção ajustável.
+- Menu lateral recolhível, pelo botão ou pela tecla B.
+- Seis temas de cor: Garrafa, Noite, Pampa, Vinho, Claro e Alto contraste.
+- Dedos na pista e na partitura, com opção de esconder.
+- "Continuar" na tela inicial, que reabre a última música ou exercício.
+
+### Alterado
+- A lista de músicas saiu da tela inicial e fica em Treinar.
+- "Teclado", no painel, virou "Meu instrumento" e muda conforme o instrumento.
+- Tamanho das notas e da partitura separados, no painel "Tela".
+- Em tons menores, os acidentes usam a grafia da sensível: Ré♯ em Lá menor, antes Mi♭.
+- A velocidade mostra também as batidas por minuto.
+
+### Corrigido
+- O programa travava ao abrir um MIDI com mais de 14 partes. O defeito existia na 1.0.0.
+
+### Limitações conhecidas
+- Ainda não ouve o instrumento nem pontua (previsto para a 1.2).
+- Os arranjos são gerados pelo programa. Veja os limites em [Músicas](<Musicas.md>).
+- A partitura de MIDIs tocados livremente é aproximada.
 
 ## 1.0.0 (17/12/2026)
 
