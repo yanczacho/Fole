@@ -23,7 +23,7 @@ export function digitarNotas(notas, op = {}) {
 
 /** Converte uma peça do módulo Aprender em música. */
 export function pecaParaMusica(p) {
-  let notas = p.notas.map(n => ({ tick: Math.round(n.t * PPQ), dur: Math.max(20, Math.round(n.d * PPQ)), nota: n.n, vel: n.vel ?? (n.mao === "D" ? 88 : 68), mao: n.mao, trilha: n.mao === "D" ? 0 : 1, canal: n.mao === "D" ? 0 : 1, dedo: n.dedo, bt: n.bt, esc: n.esc, c: n.c, f: n.f, md: n.md, lig: n.lig }));
+  let notas = p.notas.map(n => ({ tick: Math.round(n.t * PPQ), dur: Math.max(20, Math.round(n.d * PPQ)), nota: n.n, vel: n.vel ?? (n.mao === "D" ? 88 : 68), mao: n.mao, trilha: n.mao === "D" ? 0 : 1, canal: n.mao === "D" ? 0 : 1, dedo: n.dedo, firme: n.firme, bt: n.bt, esc: n.esc, c: n.c, f: n.f, md: n.md, lig: n.lig }));
   if (p.instr === "violao") {
     digitarNotas(notas, { preferirSoltas: p.nivel < 2 || p.cat === "musicas", casaMax: p.aco ? 8 : !p.adaptada && p.nivel === 0 && p.cat !== "articulacao" ? 7 : undefined, semSoltas: !p.adaptada && ((p.nivel >= 3 && p.cat === "escalas") || (p.nivel >= 2 && p.cat === "tercas")) });
     notas = notas.filter(n => n.f !== undefined);

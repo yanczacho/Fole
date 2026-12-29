@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.2
+versao: 1.1.4
 atualizado: 2026-12-29
 tags: [fole, músicas, créditos]
 ---
@@ -42,7 +42,7 @@ Todas as composições estão em domínio público. Os arranjos por instrumento 
 
 - **Violão:** cada ataque tem no máximo quatro notas e precisa caber na mão. Sobram melodia e baixo; notas do meio podem sair. As peças de piano mais cheias são as que mais perdem: "Trovões e Relâmpagos" (cerca de 13% das notas) e a valsa de Brahms (cerca de 20%).
 - **Acordeon:** a mão esquerda vira baixo e acordes da baixaria, escolhidos pelo código. Trechos com melodia na mão esquerda são simplificados. Na baixaria de 80 não há fileira de diminuto: o programa usa a sétima mais próxima.
-- **Digitação:** no teclado, os dedos aparecem quando há digitação tradicional (escalas e Hanon). No violão, corda, casa e dedo são calculados para mover pouco a mão. Um professor pode preferir outra solução.
+- **Digitação:** escalas maiores e menores, Hanon e posição de cinco notas usam a digitação tradicional. O resto é calculado pelo programa: ele busca o menor esforço da mão, considerando a distância entre os dedos, a passagem do polegar e as teclas pretas, na linha do modelo de Parncutt e outros (1997). No violão, corda, casa e dedo são calculados para mover pouco a mão. É uma sugestão, não revisada por professor.
 
 ## Exercícios
 

@@ -9,6 +9,13 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.4
+
+- Auditoria dos dedos em todas as peças. No teclado, faltavam em 43 das 75 peças de escalas, 65 das 75 de terças, 46 das 75 de arpejos e em todas as de sextas, articulação (ao menos na nota final) e músicas. O acordeon tinha as mesmas faltas na mão direita. No violão, a mão esquerda estava completa.
+- Criado `src/digitacao.js`. Os pesos do cálculo foram acertados comparando com as digitações tradicionais. Nas escalas maiores em duas oitavas, 88% dos dedos calculados são iguais aos da tabela; as escalas maiores e menores do programa continuam usando a tabela.
+- Os números da partitura passaram a ser desenhados pelo próprio programa, porque os do VexFlow caíam sobre as hastes.
+- Direção visual registrada em [Design](<../Design.md>). A disposição das telas não mudou.
+
 ## 29/12/2026 – Versão 1.1.3
 
 - O autor esclareceu que "Natural" é a escala maior. O botão saiu e deu lugar a "Outras escalas".

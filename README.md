@@ -2,7 +2,7 @@
 
 Programa pessoal para praticar violão, teclado e acordeon. Treina com arquivos MIDI e ensina com exercícios e músicas em vários níveis, com notas caindo, partitura e tablatura. Roda no PC, sem internet, num único arquivo HTML.
 
-**Versão atual:** 1.1.3 (29/12/2026)
+**Versão atual:** 1.1.4 (29/12/2026)
 
 ## Para usar
 
@@ -46,6 +46,7 @@ Os testes que usam MIDIs reais leem a pasta indicada na variável `MIDIS`. Sem e
 | [Fluxo de trabalho](docs/Processo/Fluxo%20de%20trabalho.md) | Como uma mudança vai da ideia à versão |
 | [Recursos](docs/Recursos.md) | O que o programa faz |
 | [Músicas](docs/Musicas.md) | Fontes, créditos e limites das adaptações |
+| [Design](docs/Design.md) | Cores, letra, cantos e regras visuais |
 | [Decisões](docs/Decisoes.md) | Escolhas e motivos |
 | [Funções do código](docs/Funcoes%20do%20codigo.md) | Lista técnica, gerada pelo build |
 

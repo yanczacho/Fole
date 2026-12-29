@@ -1,12 +1,32 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.3
+versao: 1.1.4
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.4 (29/12/2026)
+
+### Corrigido
+- **Dedos que faltavam:** todas as notas dos exercícios e das músicas têm o dedo indicado, nas duas mãos. No teclado faltavam em parte das escalas e dos arpejos, em quase todas as terças e em todas as sextas e músicas. No acordeon faltavam na mão direita.
+- Os dedos não somem mais ao transpor ou trocar de escala. São recalculados para o novo tom.
+- Notas curtas e acordes de três ou mais notas também mostram os dedos.
+- Na partitura, os números ficam fora das hastes, e o número do compasso ficou cinza e itálico para não se confundir com eles.
+
+### Adicionado
+- Dedos nos MIDIs abertos em Treinar.
+- Violão: dedos da mão esquerda na partitura, letras da mão direita (p, i, m, a) em todas as peças e número do dedo no círculo da próxima nota.
+- Explicação dos números e letras na Ajuda.
+
+### Alterado
+- **Visual refinado, com a mesma disposição:** o fole do acordeon liga as duas portas do início e o menu ao palco; uma tira de feltro marca a linha em que a nota deve ser tocada; teclas, braço e botões ganharam volume.
+- O dedo aparece sempre num círculo escuro. Só em teclas muito estreitas ele fica sem o círculo.
+- Botões de escolha, listas, caixas de marcar e controles deslizantes foram redesenhados. Sobre o palco eles são escuros, para a música se destacar.
+- O botão de tocar fica na cor da mão direita enquanto a música toca.
+- A borda escura de cada nota marca o momento do ataque.
 
 ## 1.1.3 (29/12/2026)
 

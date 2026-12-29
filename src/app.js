@@ -234,7 +234,7 @@ async function tocarPausar(p = S()) {
 }
 const ICONE = t => (t ? "M4 3h4.5v14H4zM11.5 3H16v14h-4.5z" : "M5 2.5v15l12.5-7.5z");
 function botaoTocar() {
-  const t = motor().tocando; $("icone").setAttribute("d", ICONE(t)); $("tocar").setAttribute("aria-label", t ? "Pausar" : "Tocar");
+  const t = motor().tocando; $("icone").setAttribute("d", ICONE(t)); $("tocar").classList.toggle("tocando", t); $("tocar").setAttribute("aria-label", t ? "Pausar" : "Tocar");
   for (const p of paineis) if (p.play) { p.play.firstElementChild.firstElementChild.setAttribute("d", ICONE(motorDe(p).tocando)); p.play.setAttribute("aria-label", `${motorDe(p).tocando ? "Pausar" : "Tocar"} o instrumento ${p.i + 1}`); }
 }
 motores.forEach(m => (m.aoTerminar = botaoTocar));

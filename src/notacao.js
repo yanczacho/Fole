@@ -146,8 +146,8 @@ export class Notacao {
   montar(prep, op) {
     this.prep = prep; this.op = op; this.ev = this.marcos(prep); this.ligas = new Map(); this.tab = op.tablatura ? linhasTab(op.instr, prep, op) : null;
     const nP = prep.pautas.length, margem = 58 + (op.tablatura && op.instr === "acordeon" ? 32 : 0) + (op.partitura ? 34 + Math.abs(armadura(op.tom)) * 10 : 0);
-    const altP = op.partitura ? (nP === 2 ? 212 : op.instr === "violao" ? 138 : 122) : 0, saltos = this.tab ? this.tab.linhas.filter(l => l.salto).length : 0, altT = this.tab ? (this.tab.linhas.length - 1) * this.tab.passo + saltos * 10 + 44 : 0;
-    this.alt = altP + altT; this.altP = altP; this.margem = margem; this.esq = op.tablatura && op.instr === "acordeon" ? 72 : 40;
+    const sobra = op.partitura && op.dedos ? this.sobra(prep, op) : { cima: 0, baixo: 0 }, altP = sobra.cima + sobra.baixo + (op.partitura ? (nP === 2 ? 212 : op.instr === "violao" ? 138 : 122) : 0), saltos = this.tab ? this.tab.linhas.filter(l => l.salto).length : 0, altT = this.tab ? (this.tab.linhas.length - 1) * this.tab.passo + saltos * 10 + 44 : 0;
+    this.alt = altP + altT; this.altP = altP; this.sobe = sobra.cima; this.margem = margem; this.esq = op.tablatura && op.instr === "acordeon" ? 72 : 40;
     const larg = c => { const at = c.ataques.size, dens = this.tab && !op.partitura && this.tab.tipo !== "violao" ? 27 : 24; return Math.max(70, 26 + at * (op.dedos ? dens + 2 : dens)); };
     // Um sistema inteiro precisa caber na altura escolhida; se não couber, a partitura encolhe até um limite legível.
     this.zoom = Math.min(op.zoom ?? 1, Math.max(0.72, ((op.altura || 9999) - 16) / this.alt)); const maiorComp = Math.max(...prep.comps.map(c => larg(c))) + margem + 30; this.zoom = Math.min(this.zoom, Math.max(0.5, this.caixa.clientWidth / maiorComp)); const L = Math.max(320, this.caixa.clientWidth / this.zoom - 26); this.largura = L;
@@ -159,6 +159,18 @@ export class Notacao {
       this.sis.push({ de: i, ate: j, div, larg: prep.comps.slice(i, j).map(c => (larg(c) / s) * usado) }); i = j;
     }
     this.atual = -1; this.visiveis();
+  }
+
+  /** Altura extra que os dedos dos acordes pedem acima e abaixo das pautas. */
+  sobra(prep, op) {
+    const vio = op.instr === "violao", ult = prep.pautas.length - 1, r = { cima: 0, baixo: 0 }, passo = q => { const [l, o] = soletrar((q.n.bt ? q.n.esc : q.n.nota) + (vio ? 12 : 0), op.tom); return "cdefgab".indexOf(l[0]) + 7 * o; };
+    for (const c of prep.comps) c.vozes.forEach((vs, ip) => vs.forEach(v => (v.figs ?? []).forEach(f => {
+      if (f.pausa || f.ligAntes) return; const xs = f.xs.filter(q => !(q.n.bt && !q.n.esc) && Number.isFinite(q.n.nota)), nd = Math.min(5, xs.filter(q => q.n.dedo).length); if (!nd || (vio && xs.length > 3)) return;
+      const ps = xs.map(passo), grave = prep.pautas[ip].clave === "bass", baixo = grave || (v.voz && !v.sozinha), linha = grave ? 26 : 38; // Lá3 e Fá5, as linhas de cima
+      if (!baixo && ip === 0) { const alto = Math.max(...ps), y = (alto - linha) * 5, haste = !v.sozinha ? 42 : alto < linha - 2 ? 35 : 0; r.cima = Math.max(r.cima, y + haste + nd * 13 - (vio ? 56 : 40)); }
+      if (baixo && ip === ult) { const fundo = Math.min(...ps), y = (linha - 8 - fundo) * 5, haste = !v.sozinha ? 42 : fundo > linha - 5 ? 35 : 0; r.baixo = Math.max(r.baixo, y + haste + nd * 13 - (vio ? 24 : 34)); }
+    })));
+    r.cima = Math.min(70, Math.max(0, Math.round(r.cima))); r.baixo = Math.min(70, Math.max(0, Math.round(r.baixo))); return r;
   }
 
   visiveis() { const a = this.caixa.scrollTop - 400, b = a + this.caixa.clientHeight + 1000, h = this.alt * this.zoom + 10; this.sis.forEach((s, i) => { const y = i * h; if (y + h > a && y < b) this.desenhar(s); }); }
@@ -182,14 +194,15 @@ export class Notacao {
     s.larg.forEach((l, k) => {
       const c = prep.comps[s.de + k], pri = k === 0, w = l + (pri ? this.margem - this.esq : 0), antC = prep.comps[s.de + k - 1], ultimo = s.de + k === prep.comps.length - 1;
       const pautas = prep.pautas.map((p, ip) => {
-        const st = new Stave(x, (vio ? 22 : 6) + ip * 92, w, { spacingBetweenLinesPx: 10 });
+        const st = new Stave(x, (vio ? 22 : 6) + this.sobe + ip * 92, w, { spacingBetweenLinesPx: 10 });
         if (pri) { vio ? st.addClef("treble", "default", "8vb") : st.addClef(p.clave); st.addKeySignature(arm); }
         if (!antC || antC.num !== c.num || antC.den !== c.den) st.addTimeSignature(`${c.num}/${c.den}`);
         if (ultimo) st.setEndBarType(Barline.type.END);
-        if (ip === 0) st.setMeasure(c.i + 1);
         return st;
       });
       const ini = Math.max(...pautas.map(p => p.getNoteStartX())); pautas.forEach(p => p.setNoteStartX(ini)); pautas.forEach(p => p.setContext(ctx).draw());
+      // Número do compasso em cinza e itálico, para não se confundir com os dedos.
+      ctx.save(); ctx.setFillStyle("#6f7a76"); ctx.setFont("Georgia, serif", 8.5, "normal", "italic"); ctx.fillText(String(c.i + 1), x + (pri ? -2 : 3), pautas[0].getYForLine(0) - 5); ctx.restore();
       if (pautas.length === 2) { if (pri) { new StaveConnector(pautas[0], pautas[1]).setType("brace").setContext(ctx).draw(); new StaveConnector(pautas[0], pautas[1]).setType("singleLeft").setContext(ctx).draw(); } new StaveConnector(pautas[0], pautas[1]).setType(ultimo ? "boldDoubleRight" : "singleRight").setContext(ctx).draw(); }
       const m = new Map(), todas = [], feixes = [], tuplas = [], ligas = [], porPauta = pautas.map(() => []);
       c.vozes.forEach((vs, ip) => vs.forEach(v => {
@@ -203,7 +216,8 @@ export class Notacao {
             const sol = xsn.map(q => soletrar(q.h, op.tom)); nt = new StaveNote({ keys: sol.map(([n, o]) => `${n}/${o}`), duration: dur, clef: clave, autoStem: !dir, ...(dir ? { stemDirection: dir } : {}) });
             if (f.pontos) Dot.buildAndAttach([nt], { all: true });
             const ac = xsn.map(q => q.q.n.bt).find(b => b && "Mm7d".includes(b.f)); if (ac && !f.ligAntes) nt.addModifier(new Annotation({ M: "M", m: "m", 7: "7", d: "dim" }[ac.f]).setFont("Sofia Sans Semi Condensed, sans-serif", 11, "bold").setVerticalJustification(Annotation.VerticalJustify.TOP), 0);
-            if (op.dedos && !f.ligAntes && xsn.length <= 2) xsn.forEach((q, i) => { const d = q.q.n.dedo; if (d && !vio) nt.addModifier(new Annotation(String(d)).setFont("Sofia Sans Semi Condensed, sans-serif", 10.5, "bold").setVerticalJustification(clave === "bass" || (v.voz && !v.sozinha) ? Annotation.VerticalJustify.BOTTOM : Annotation.VerticalJustify.TOP), i); });
+            // Dedos: em cima na clave de Sol, embaixo na de Fá e na segunda voz, na mesma ordem das notas do acorde.
+            if (op.dedos && !f.ligAntes && xsn.length <= (vio ? 3 : 5)) { const baixo = clave === "bass" || (v.voz && !v.sozinha), l = xsn.map((q, i) => [q.q.n.dedo, i]).filter(([d]) => d); if (l.length) nt.dedos = { baixo, l: l.map(([d]) => d) }; }
             const gr = f.ligAntes ? [] : prep.lista.filter(q => q.graca && f.xs.includes(q.graca)); if (gr.length) nt.addModifier(new GraceNoteGroup([new GraceNote({ keys: [...new Set(gr.map(q => soletrar(q.n.nota + (vio ? 12 : 0), op.tom)).map(([a, o]) => `${a}/${o}`))], duration: "8", slash: true, clef: clave })]).beamNotes(), 0);
             f.xs.forEach(q => { const u = f.pos; if (!f.ligAntes) m.set(u, null); });
             if (f.ligAntes || f.ligDepois) ligas.push({ nt, f, ip, voz: v.voz });
@@ -220,6 +234,7 @@ export class Notacao {
       pautas.forEach((p, ip) => porPauta[ip].length && Accidental.applyAccidentals(porPauta[ip], arm));
       const fm = new Formatter(); porPauta.forEach(v => v.length && fm.joinVoices(v)); fm.format(porPauta.flat(), Math.max(30, x + w - ini - 14));
       porPauta.forEach((vs, ip) => vs.forEach(v => v.draw(ctx, pautas[ip]))); feixes.forEach(b => b.setContext(ctx).draw()); tuplas.forEach(t => t.setContext(ctx).draw());
+      if (op.dedos) todas.forEach(({ notas }) => notas.forEach(nt => nt.dedos && this.dedos(ctx, nt)));
       todas.forEach(({ notas }) => notas.forEach(n => { if (n.fg && !n.fg.pausa && !n.fg.ligAntes && !(n instanceof GhostNote)) m.set(n.fg.pos, Math.min(m.get(n.fg.pos) ?? Infinity, n.getAbsoluteX() + 6)); }));
       // Ligaduras dentro da linha; as que atravessam a quebra são desenhadas pela metade.
       ligas.forEach(({ nt, f, ip, voz }) => {
@@ -230,6 +245,15 @@ export class Notacao {
       for (const [u, v] of m) if (v === null || !Number.isFinite(v)) m.delete(u);
       xs.push({ c, x0: x, x1: x + w, xn: ini, m, seg: c.seg }); x += w;
     });
+  }
+
+  /** Escreve os dedos fora da haste e do feixe, na mesma ordem das notas do acorde. */
+  dedos(ctx, nt) {
+    const { baixo, l } = nt.dedos, ys = nt.getYs(), h = nt.getStemDirection() && nt.hasStem() ? nt.getStemExtents() : null, st = nt.getStave(), x = nt.getAbsoluteX() + 6;
+    const hs = h ? [h.topY, h.baseY] : [], P = 13; ctx.save(); ctx.setFont("Sofia Sans Semi Condensed, sans-serif", 10.5, "bold");
+    const y = baixo ? Math.max(...ys.map(v => v + 6), ...hs, st.getYForLine(4)) + 12 : Math.min(...ys.map(v => v - 6), ...hs, st.getYForLine(0)) - 5;
+    const ordem = baixo ? [...l].reverse() : l; // do mais perto da nota para fora
+    ordem.forEach((d, i) => { const t = String(d); ctx.fillText(t, x - ctx.measureText(t).width / 2, baixo ? y + i * P : y - i * P); }); ctx.restore();
   }
 
   tablatura(svg, s, xs) {
@@ -248,7 +272,7 @@ export class Notacao {
       else { li = tab.linhas.findIndex(l => l.mao === n.mao && l.oit === Math.floor(n.nota / 12)); t = nomeDaNota(n.nota, op.tom, op.nomes === "c" ? "c" : "do"); tam = t.length > 3 ? 10 : 11.5; }
       if (li < 0) continue; const w = t.length * tam * 0.5 + 3;
       g.append(el("rect", { x: px - w / 2, y: ys[li] - 7, width: w, height: 14, class: "fundo" }), el("text", { x: px, y: ys[li] + tam * 0.35, class: "n " + cls, "text-anchor": "middle", "font-size": tam }, t));
-      if (tab.tipo === "violao" && n.md) g.append(el("text", { x: px, y: fundo + 16 + (n.md === "p" ? 0 : 0), class: "dedo", "text-anchor": "middle" }, n.md));
+      if (tab.tipo === "violao" && n.md && op.dedos) { const k = `${q.q}`, ja = pes.get(k); if (ja) { ja.textContent = [...new Set([...ja.textContent, n.md])].sort((a, b) => "pima".indexOf(a) - "pima".indexOf(b)).join(""); continue; } const z = el("text", { x: px, y: fundo + 16, class: "dedo", "text-anchor": "middle" }, n.md); pes.set(k, z); g.append(z); }
       else if (n.bt && tab.tipo === "acordeon" && n.dedo && op.dedos) { const k = `${q.q}`, ja = pes.get(k); if (ja) ja.textContent += "-" + n.dedo; else { const z = el("text", { x: px, y: fundo + 16, class: "dedo", "text-anchor": "middle" }, n.dedo); pes.set(k, z); g.append(z); } }
       else if (tab.tipo === "violao" && n.lig) g.append(el("text", { x: px, y: fundo + 16, class: "dedo", "text-anchor": "middle" }, "lig."));
     }

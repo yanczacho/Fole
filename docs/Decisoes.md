@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.3
+versao: 1.1.4
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -40,6 +40,10 @@ tags: [fole, midi]
 | 29/12/2026 | A barra para em cada nota em vez de correr sem parar | Entre duas notas, a barra corrida parecia adiantada | Claude |
 | 29/12/2026 | Menor usa a escala menor harmônica | Mantém o acorde de sétima do quinto grau, comum no repertório popular | Claude |
 | 29/12/2026 | Dedo 4 na fundamental dos baixos, com opção do 3 | São as duas digitações publicadas; a 4-3 é a usual na Europa continental | Claude |
+| 29/12/2026 | Dedos calculados quando não há digitação tradicional | Escrever à mão mais de 100 mil dedos não é viável, e o cálculo vale também para MIDIs e outros tons | Claude |
+| 29/12/2026 | Se só couber o dedo ou o nome na nota, aparece o dedo | O nome também aparece na tecla | Claude |
+| 29/12/2026 | Visual refinado sem mudar a disposição | Pedido do autor | Você |
+| 29/12/2026 | O fole e o feltro como marcas visuais | Vêm dos próprios instrumentos e dão identidade sem mudar as telas | Claude |
 | 29/12/2026 | Versão numerada 1.1.1, mesmo com função nova | Escolha do autor | Você |
 
 ## Componentes de terceiros

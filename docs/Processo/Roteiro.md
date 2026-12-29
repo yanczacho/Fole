@@ -35,6 +35,7 @@ Estado: ✅ pronto · 🔄 em andamento · ⏳ planejado · ⛔ bloqueado
 | Treinos para os baixos do acordeon (1.1.1) | ✅ |
 | Tom pré-selecionado, sincronia da barra e terças refeitas (1.1.2) | ✅ |
 | Botão "Outras escalas" (1.1.3) | ✅ |
+| Dedos em todas as notas e visual refinado (1.1.4) | ✅ |
 | Teste no PC do autor | 🔄 |
 
 ## 1.2 – Teclado conectado e pontuação (⛔ aguardando adaptador USB-MIDI)

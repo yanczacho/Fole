@@ -205,7 +205,7 @@ function montarEscala(cat, linha, instr, nivel, op) {
       if (instr === "teclado" && !kk) dedo = parcial ? (mao === "D" ? g + 1 : 5 - g) : dedos ? dedoDaEscala(esc, tn, mao, g, total) : undefined;
       if (instr === "acordeon" && !kk) dedo = parcial ? g + 1 : dedos ? dedoDaEscala(esc, tn, "D", g, total) : undefined;
       if (instr !== "violao" && cat === "tercas" && parcial) dedo = mao === "D" ? g + 1 : 5 - g;
-      notas.push({ t: x.t, d: x.d * 0.96, n: h - (mao === "E" && maos === "DE" ? 12 : 0), mao, dedo });
+      notas.push({ t: x.t, d: x.d * 0.96, n: h - (mao === "E" && maos === "DE" ? 12 : 0), mao, dedo, firme: !!parcial && !!dedo });
     }
     const terca = iv.includes(4) && !(iv.includes(3) && esc !== "cromatica") ? "" : iv.includes(3) ? "m" : "", temQuinta = iv.includes(7);
     cifras.push({ t: t0, d: fim - t0, cifra: { tonica: tn, tipo: terca, baixo: tn }, soBaixo: !temQuinta });
@@ -240,7 +240,7 @@ function montarHanon(linha, instr, nivel, op) {
     b = encaixar(pc, Math.min(...v) - (maos === "DE" ? 12 : 0), Math.max(...v), min, max, 60); if (b !== null) break;
   }
   const { n, fim } = noTempo(g, rit, 4), dedos = (x, mao) => { const s = mao === "D" ? (x.s ? H[2] : H[3]) : x.s ? H[4] : H[5]; return x.ds === undefined ? undefined : s ? +s[x.ds] : undefined; };
-  const notas = n.flatMap(x => [...maos].map(mao => ({ t: x.t, d: x.d * (modo === "staccato" ? 0.4 : 0.96), n: grau(b, iv, x.v.g) - (mao === "E" ? 12 : 0), mao, dedo: dedos(x.v, mao) })));
+  const notas = n.flatMap(x => [...maos].map(mao => ({ t: x.t, d: x.d * (modo === "staccato" ? 0.4 : 0.96), n: grau(b, iv, x.v.g) - (mao === "E" ? 12 : 0), mao, dedo: dedos(x.v, mao), firme: x.v.ds !== undefined })));
   if (instr === "acordeon" && nivel > 0) notas.push(...baixaria(dividir({ t: 0, d: fim, cifra: { tonica: pc, tipo: "", baixo: pc } }, 4), 4, nivel - 1, op));
   const NM = { pontuado: "ritmo pontuado", tercinas: "tercinas", galope: "galope", staccato: "staccato" };
   return { titulo: `Hanon nº ${num}${ton === "C" ? "" : ` em ${nomeTonica(ton)}`}${modo ? `, ${NM[modo]}` : ""}`, tom: { tonica: pc, menor: false }, notas, bpm: +bpm, num: 4, fim,
@@ -316,7 +316,7 @@ function montarArpejo(linha, instr, nivel, op) {
     for (const x of n) for (const mao of maos) {
       let dedo; const k = x.v.g, total = Math.max(...g);
       if (tri && (tipo === "sd" || tipo === "1353" || tipo === "alb")) dedo = mao === "D" ? (tipo === "sd" ? (k === total ? 5 : [1, 2, 3][k % 3]) : [1, 3, 5][k]) : tipo === "sd" ? (k === 0 ? 5 : [1, 4, 2][k % 3]) : [5, 3, 1][k];
-      notas.push({ t: x.t, d: x.d * 0.96, n: b + x.v.h - (mao === "E" && maos === "DE" ? 12 : 0), mao, dedo });
+      notas.push({ t: x.t, d: x.d * 0.96, n: b + x.v.h - (mao === "E" && maos === "DE" ? 12 : 0), mao, dedo, firme: !!dedo && tipo !== "sd" });
     }
     cifras.push({ t: t0, d: fim - t0, cifra: a }); t0 = fim;
   });

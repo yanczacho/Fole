@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.3
+versao: 1.1.4
 tags: [fole, midi, código]
 ---
 
@@ -170,7 +170,8 @@ Desenho das notas caindo, do teclado e da linha do tempo.
 | `geometria` | Calcula a posição e a largura de cada tecla para o teclado escolhido. |
 | `desenharTempo` | Fundo comum das pistas: linhas de compasso, números e o que está fora do trecho repetido. |
 | `notasVisiveis` | Notas visíveis no momento, das de fundo para as da mão direita. |
-| `desenharBloco` | Desenha um bloco de nota com o texto na base. |
+| `desenharDedo` | Número de dedo: sempre dentro de um círculo escuro, em todas as pistas e teclas. |
+| `desenharBloco` | Desenha um bloco de nota, com o nome na base e o dedo no alto. A borda escura marca o ataque. Se só couber um dos dois, fica o dedo: o nome também aparece na tecla. |
 | `desenharTeclas` | Pista do teclado: raias, compassos, notas e teclas. e.primeira e e.teclas dizem o tamanho do teclado. |
 | `desenharLinha` | Desenha a música inteira em miniatura, com o trecho repetido e o ponto atual. O fundo só é refeito quando muda. |
 
@@ -205,6 +206,8 @@ Partitura e tablatura: organiza as notas em figuras, desenha as pautas e as tabl
 | `prepararNotacao` | Prepara a partitura de uma parte: pautas, vozes e figuras de cada compasso. op: { instr, tom, ppq, escala, exata }. |
 | `linhasTab` | Altura do bloco de tablatura de cada instrumento e as linhas que ele usa. |
 | `montar` | Recebe a música preparada e divide em linhas que cabem na largura. op: { partitura, tablatura, instr, tom, nomes, baixos, dedos, zoom } |
+| `sobra` | Altura extra que os dedos dos acordes pedem acima e abaixo das pautas. |
+| `dedos` | Escreve os dedos fora da haste e do feixe, na mesma ordem das notas do acorde. |
 | `marcos` | Lista os momentos em que o cursor muda de lugar: cada ataque, e o começo dos compassos sem ataque. |
 | `xDoMarco` | Posição horizontal de um marco dentro da linha dele. |
 | `posicao` | Põe o cursor sobre a nota que está soando e rola a página para a linha dela. Ele fica parado na nota e desliza para a próxima logo antes do ataque, chegando junto com o som. veloc é a velocidade da música. |
@@ -244,6 +247,24 @@ Mecânica dos instrumentos: onde e com que dedo cada nota é tocada. Violão: es
 | `botaoDeAcorde` | Botão de acorde para uma cifra. Tipos que não existem na baixaria usam o mais próximo. |
 | `botoesDoGrupo` | Interpreta um grupo de notas da mão esquerda como botões da baixaria: a nota mais grave vira baixo e as demais viram o acorde que mais combina. Com o tom informado, prefere acordes do próprio tom quando falta a terça. |
 | `dedoDaEscala` | Dedo tradicional de uma nota da escala no teclado, ou undefined quando não há digitação consagrada. g: grau contado da tônica mais grave; total: último grau tocado. |
+
+## src/digitacao.js
+
+Digitação de teclas (teclado e mão direita do acordeon) e da mão direita do violão. Os dedos das teclas saem do menor esforço: cada par de dedos tem distâncias confortáveis, e abrir demais, cruzar, repetir o dedo em outra tecla ou pôr o polegar em tecla preta tem custo. O modelo segue as ideias de Parncutt e outros (1997).
+
+| Função | O que faz |
+|---|---|
+| `preta` | Digitação de teclas (teclado e mão direita do acordeon) e da mão direita do violão. Os dedos das teclas saem do menor esforço: cada par de dedos tem distâncias confortáveis, e abrir demais, cruzar, repetir o dedo em outra tecla ou pôr o polegar em tecla preta tem custo. O modelo segue as ideias de Parncutt e outros (1997). |
+| `VAO` | Distâncias em semitons entre dois dedos: [mínimo possível, mínimo cômodo, cômodo de, cômodo até, máximo cômodo, máximo possível]. |
+| `vao` | Custo de ter dois dedos a uma distância. d é positivo quando o dedo b fica mais agudo (mão direita). |
+| `parado` | Custo de um acorde ou nota com um conjunto de dedos. |
+| `PESOS` | Pesos do custo, acertados para reproduzir as digitações tradicionais das escalas e dos arpejos. |
+| `mudanca` | Custo de passar de um acorde ou nota para o seguinte. |
+| `memoria` | Custo entre um ataque e o seguinte ao próximo: evita pular com o mesmo dedo e trocar o dedo de uma nota que volta. |
+| `digitarTeclas` | Dedos de uma sequência de ataques de uma mão. ataques: [{ notas: [grave → aguda], t, fim, dedos? }], com t e fim em segundos ou batidas. dedos fixa a digitação já conhecida. Devolve uma lista de dedos por ataque. |
+| `espelho` | Espelha a mão esquerda na direita: troca grave por agudo mantendo teclas brancas e pretas (o Ré é o centro da simetria do teclado). |
+| `completarDedos` | Preenche os dedos que faltam numa lista de notas de teclas. Notas que começam juntas formam um ataque. notas: [{ tick, ini, fim, nota, dedo? }] de uma mão só. |
+| `completarMaoDireita` | Dedos da mão direita do violão: p no baixo, i e m alternados na melodia, p-i-m-a nos acordes. Só preenche o que falta. notas: [{ tick, c, f, mao, md?, lig? }], com c = 0 na corda mais aguda. |
 
 ## src/exercicios.js
 

@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.3
+versao: 1.1.4
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -28,7 +28,7 @@ tags: [fole, midi]
 | Dedo do baixo | Painel, "Meu instrumento" | 4 (anelar) ou 3 (médio) no baixo fundamental. Os outros dedos se ajustam. | 1.1.1 |
 | Outras escalas | Painel, "Tom", "Modo" | Abre 13 escalas. A escolhida muda as notas da música, e o painel explica a diferença. Maior ou Menor volta ao modo original. | 1.1.3 |
 | Atrasar a barra | Painel, "Tela" | Ajuste fino em milissegundos, para equipamentos com atraso no som. Valor positivo atrasa a barra; negativo adianta. | 1.1.2 |
-| Mostrar os dedos | Painel, "Tela" | Números dos dedos na pista e na partitura. | 1.1.0 |
+| Mostrar os dedos | Painel, "Tela" | Dedo de cada nota na pista, na tecla ou casa e na partitura. Teclado e acordeon: 1 é o polegar, 5 o mínimo. Violão: 1 é o indicador, 4 o mínimo; p, i, m, a são a mão direita. Acordes de violão com mais de três notas mostram os dedos só no braço. | 1.1.0, em todas as notas na 1.1.4 |
 | Abrir músicas | Treinar, "Abrir MIDI" ou arrastar | Lê o arquivo, sugere tom e mãos e guarda na lista. Reabrir o mesmo arquivo recupera os ajustes, mesmo renomeado. | 1.0.0 |
 | Lista de músicas | Treinar | Mostra nome, tom atual e duração. "Remover" apaga só da lista. | 1.0.0 |
 | Tom em três cliques | Painel, "Tom" | Escolha a nota (C a B), o acidente e o modo. O Menor usa a escala menor harmônica. | 1.1.1 |

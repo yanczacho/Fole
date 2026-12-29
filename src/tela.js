@@ -58,14 +58,27 @@ export function notasVisiveis(e, base, filtro = () => true) {
   return vis.sort((a, b) => ordem[a.papel] - ordem[b.papel] || ehPreta(a.nota) - ehPreta(b.nota));
 }
 
-/** Desenha um bloco de nota com o texto na base. */
-export function desenharBloco(g, x, lw, y1, alt, base, n, cor, texto, tocando) {
-  const y0 = y1 - alt; g.globalAlpha = n.fantasma ? 0.5 : 1; g.fillStyle = cor;
-  g.beginPath(); g.roundRect(x, y0, lw, alt, Math.min(4, lw / 3)); g.fill();
-  if (tocando && n.papel !== "F") { g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); }
-  if (texto && n.papel !== "F" && Math.min(y1, base) - y0 > 16 && lw > 12) {
-    const tam = Math.min(15, lw * (texto.length > 3 ? 0.5 : 0.62));
-    if (tam >= 8) { g.fillStyle = CORES.tinta; g.textAlign = "center"; g.textBaseline = "bottom"; g.font = `700 ${tam}px ${FONTE}`; g.fillText(texto, x + lw / 2, Math.min(y1, base) - 3); }
+/** Número de dedo: sempre dentro de um círculo escuro, em todas as pistas e teclas. */
+export function desenharDedo(g, dedo, x, y, r, cor) {
+  g.fillStyle = CORES.tinta; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `750 ${r * 1.5}px ${FONTE}`; g.fillText(dedo, x, y + r * 0.08);
+}
+
+/**
+ * Desenha um bloco de nota, com o nome na base e o dedo no alto. A borda escura marca o ataque.
+ * Se só couber um dos dois, fica o dedo: o nome também aparece na tecla.
+ */
+export function desenharBloco(g, x, lw, y1, alt, base, n, cor, texto, tocando, dedo) {
+  const y0 = y1 - alt, raio = Math.min(4, lw / 3), meio = x + lw / 2, mostra = n.papel !== "F"; g.globalAlpha = n.fantasma ? 0.5 : 1;
+  g.fillStyle = cor; g.beginPath(); g.roundRect(x, y0, lw, alt, raio); g.fill();
+  if (mostra && tocando) { g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); }
+  if (mostra && alt > 9) { g.fillStyle = "rgba(0,0,0,.24)"; g.beginPath(); g.roundRect(x, y1 - 3, lw, 3, [0, 0, raio, raio]); g.fill(); }
+  const alto = Math.max(0, y0), pe = Math.min(y1, base), hv = pe - alto;
+  if (mostra && hv > 9) {
+    const r = dedo ? Math.min(9.5, lw * 0.46, (hv - 2) / 2) : 0, comDedo = r >= 5.8, so = dedo && !comDedo && lw < 13 && lw > 6 && hv > 12, tam = Math.min(15, lw * (texto.length > 3 ? 0.5 : 0.62)), livre = hv - (comDedo ? r * 2 + 3 : so ? 14 : 0);
+    if (so) { g.fillStyle = CORES.tinta; g.textAlign = "center"; g.textBaseline = "top"; g.font = `800 ${Math.min(13, lw * 1.2)}px ${FONTE}`; g.fillText(dedo, meio, alto + 2); }
+    if (comDedo) desenharDedo(g, dedo, meio, hv < r * 2 + 6 ? alto + hv / 2 : alto + r + 3, r, cor);
+    if (texto && tam >= 8 && livre > tam + 1 && lw > 12) { g.fillStyle = CORES.tinta; g.textAlign = "center"; g.textBaseline = "bottom"; g.font = `700 ${tam}px ${FONTE}`; g.fillText(texto, meio, pe - (y1 <= base ? 3 : 1)); }
   }
   g.globalAlpha = 1;
 }
@@ -88,36 +101,36 @@ export function desenharTeclas(g, w, h, e, filtro) {
     const k = geo.t[n.nota], y1 = y(n.ini), alt = Math.max(5, (n.fim - n.ini) * pps - 2);
     if (!k) { if (n.papel !== "F") { g.fillStyle = CORES.alerta; g.fillRect(n.nota < geo.primeira ? 0 : w - 7, y1 - alt, 7, alt); } continue; }
     const x = k.x + (k.preta ? 0 : k.w * 0.09), lw = k.preta ? k.w : k.w * 0.82, toca = n.ini <= e.pos;
-    const txt = e.nomes !== "nao" ? nomeDaNota(n.nota, e.tom, e.nomes) : e.dedos && n.dedo ? String(n.dedo) : "";
-    desenharBloco(g, x, lw, y1, alt, base, n, n.papel === "F" ? CORES.F : CORES[n.papel + (k.preta ? "preta" : "")], txt, toca);
-    if (e.dedos && n.dedo && e.nomes !== "nao" && alt > 34 && lw > 11 && y1 < base + alt - 34) { g.fillStyle = CORES.tinta; g.globalAlpha = n.fantasma ? 0.5 : 0.8; g.textAlign = "center"; g.textBaseline = "top"; g.font = `600 ${Math.min(13, lw * 0.7)}px ${FONTE}`; g.fillText(n.dedo, x + lw / 2, Math.max(0, y1 - alt) + 3); g.globalAlpha = 1; }
+    const txt = e.nomes !== "nao" ? nomeDaNota(n.nota, e.tom, e.nomes) : "";
+    desenharBloco(g, x, lw, y1, alt, base, n, n.papel === "F" ? CORES.F : CORES[n.papel + (k.preta ? "preta" : "")], txt, toca, e.dedos ? n.dedo : 0);
   }
   g.restore();
   desenharTeclado(g, geo, base, altTeclado, w, new Map([...tocando].map(([n, x]) => [n, x.p])), e);
-  if (e.dedos) for (const [n, x] of tocando) if (x.dedo && x.p !== "F" && geo.t[n]) { const k = geo.t[n], r = Math.min(11, k.w * 0.42), cx = k.x + k.w / 2, cy = base + (k.preta ? altTeclado * 0.42 : Math.min(altTeclado * 0.6, altTeclado - 25 - r)); g.fillStyle = CORES.tinta; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.fillStyle = CORES[x.p]; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${r * 1.4}px ${FONTE}`; g.fillText(x.dedo, cx, cy + 1); }
+  if (e.dedos) for (const [n, x] of tocando) if (x.dedo && x.p !== "F" && geo.t[n]) { const k = geo.t[n], r = Math.min(10, k.w * 0.42), cx = k.x + k.w / 2, cy = base + (k.preta ? altTeclado * 0.42 : Math.min(altTeclado * 0.6, altTeclado - 23 - r)); if (r > 5.5) desenharDedo(g, x.dedo, cx, cy, r, CORES[x.p]); else if (k.w > 5) { g.fillStyle = CORES.tinta; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${Math.min(13, k.w * 1.2)}px ${FONTE}`; g.fillText(x.dedo, cx, cy); } }
 }
 
 function desenharTeclado(g, geo, y, h, w, tocando, e) {
   g.fillStyle = CORES.moldura; g.fillRect(0, y, w, h);
-  const cor = (n, normal) => { const p = tocando.get(n); return p && p !== "F" ? CORES[p] : normal; };
   for (const [n, p] of tocando) if (p === "F") tocando.delete(n); // o fundo não acende teclas
+  const hp = h * 0.62, luz = g.createLinearGradient(0, y, 0, y + h); luz.addColorStop(0, "rgba(0,0,0,.2)"); luz.addColorStop(0.2, "rgba(0,0,0,.03)"); luz.addColorStop(0.93, "rgba(0,0,0,0)"); luz.addColorStop(1, "rgba(0,0,0,.13)");
   for (let n = geo.primeira; n <= geo.ultima; n++) {
     const k = geo.t[n]; if (k.preta) continue;
-    g.fillStyle = cor(n, CORES.branca); g.beginPath(); g.roundRect(k.x + 0.75, y + 3, k.w - 1.5, h - 5, [0, 0, 4, 4]); g.fill();
-    const rotulo = e.nomes !== "nao" && (tocando.has(n) && tocando.get(n) !== "F" || n % 12 === 0 || geo.lb > 30);
-    if (rotulo) {
-      g.fillStyle = n % 12 === 0 || tocando.has(n) ? (tocando.has(n) ? CORES.tinta : "#10231f") : CORES.rotulo; g.textAlign = "center"; g.textBaseline = "bottom";
-      g.font = `${n % 12 === 0 ? 700 : 500} ${Math.min(14, geo.lb * 0.5)}px ${FONTE}`;
-      g.fillText(nomeDaNota(n, tocando.has(n) && tocando.get(n) !== "F" ? e.tom : { tonica: 0, menor: false }, e.nomes), k.x + k.w / 2, y + h - 7);
+    const p = tocando.get(n); g.fillStyle = p ? CORES[p] : CORES.branca; g.beginPath(); g.roundRect(k.x + 0.75, y + 3, k.w - 1.5, h - 5, [0, 0, 4, 4]); g.fill(); g.fillStyle = luz; g.fill();
+    if (e.nomes !== "nao" && (p || n % 12 === 0 || geo.lb > 26)) {
+      g.fillStyle = p ? CORES.tinta : n % 12 === 0 ? "#10231f" : CORES.rotulo; g.textAlign = "center"; g.textBaseline = "bottom";
+      g.font = `${n % 12 === 0 ? 700 : 500} ${Math.min(14, geo.lb * 0.48)}px ${FONTE}`;
+      g.fillText(nomeDaNota(n, p ? e.tom : { tonica: 0, menor: false }, e.nomes), k.x + k.w / 2, y + h - 7);
     }
   }
   for (let n = geo.primeira; n <= geo.ultima; n++) {
     const k = geo.t[n]; if (!k.preta) continue;
-    const p = tocando.get(n);
-    g.fillStyle = CORES.moldura; g.beginPath(); g.roundRect(k.x - 1, y, k.w + 2, h * 0.62 + 1, [0, 0, 4, 4]); g.fill();
-    g.fillStyle = p && p !== "F" ? CORES[p + "preta"] : CORES.preta; g.beginPath(); g.roundRect(k.x + 0.5, y + 3, k.w - 1, h * 0.62 - 4, [0, 0, 3, 3]); g.fill();
+    const p = tocando.get(n), topo = p ? hp - 5 : hp - 9; // a tecla abaixada perde a borda da frente
+    g.fillStyle = CORES.moldura; g.beginPath(); g.roundRect(k.x - 1, y, k.w + 2, hp + 1, [0, 0, 4, 4]); g.fill();
+    g.fillStyle = p ? CORES[p + "preta"] : CORES.preta; g.beginPath(); g.roundRect(k.x + 0.5, y + 3, k.w - 1, hp - 4, [0, 0, 3, 3]); g.fill();
+    g.fillStyle = p ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.1)"; g.beginPath(); g.roundRect(k.x + k.w * 0.16, y + 3, k.w * 0.68, topo - 3, [0, 0, 3, 3]); g.fill();
   }
-  g.fillStyle = CORES.compasso; g.fillRect(0, y, w, 2);
+  // Tira de feltro sobre as teclas, como no piano: é a linha em que a nota deve ser tocada.
+  g.fillStyle = CORES.feltro; g.fillRect(0, y - 1, w, 4); g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, y + 3, w, 1.5);
 }
 
 const fundoLinha = document.createElement("canvas");
