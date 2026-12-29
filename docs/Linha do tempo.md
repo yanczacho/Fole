@@ -1,7 +1,7 @@
 ---
 tipo: linha do tempo
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -20,6 +20,7 @@ tags: [fole, midi]
 | 22/12/2026 | Repositório no GitHub | Código e documentação no repositório público `yanczacho/Fole`. |
 | 29/12/2026 | Pedido da 1.1.0 | Partitura, tablatura, módulos Treinar e Aprender, dois instrumentos, menu recolhível e temas. |
 | 29/12/2026 | Versão 1.1.0 | 1.125 exercícios, 15 músicas por instrumento e as opções pedidas. Testada no Chrome para Linux. |
+| 29/12/2026 | Versão 1.1.1 | Violão na horizontal, tom em três cliques, velocidade em bpm e treinos para os baixos do acordeon. |
 
 ## Planejado
 

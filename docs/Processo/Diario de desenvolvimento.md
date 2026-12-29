@@ -9,6 +9,12 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.1
+
+- Correções pedidas pelo autor depois de usar a 1.1.0: representação do violão, escolha do tom e velocidade.
+- Criado o módulo `src/baixos.js`. A digitação dos baixos foi pesquisada antes e virou teste automático: a escala maior sai igual à publicada nas duas escolas, e a menor harmônica na do dedo 3.
+- Defeitos achados nos testes: nome do tom sem "maior" ou "menor" nas escalas, rótulo cortado na tablatura do acordeon e pista do violão ilegível em telas baixas.
+
 ## 29/12/2026 – Versão 1.1.0
 
 - Conferido que a partitura não existia na 1.0.0; estava no roteiro para a 1.3 e foi adiantada.

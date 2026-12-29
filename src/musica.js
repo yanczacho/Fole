@@ -10,6 +10,7 @@ const ARMADURA_MAIOR = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5];
 
 /** Armadura de clave de um tom: número positivo são sustenidos, negativo são bemóis. */
 export function armadura(tom) {
+  if (tom.arm !== undefined) return tom.arm;
   if (!tom.menor) return ARMADURA_MAIOR[tom.tonica];
   const s = ARMADURA_MAIOR[mod(tom.tonica + 3, 12)];
   return s === 6 ? -6 : s;
@@ -27,6 +28,28 @@ export function nomeDaNota(nota, tom, estilo = "do") {
 export function nomeDoTom(tom, estilo = "do") {
   if (tom.centro) return nomeDaNota(tom.tonica, tom, estilo);
   return nomeDaNota(tom.tonica, tom, estilo) + (estilo === "c" ? (tom.menor ? "m" : "") : tom.menor ? " menor" : " maior");
+}
+
+const QUINTA = { F: -1, C: 0, G: 1, D: 2, A: 3, E: 4, B: 5 }, ALTURA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+/** Tom escolhido por letra (C a B), acidente (-1, 0 ou 1) e modo, com a armadura daquela grafia. arm fica de fora quando passaria de sete acidentes. */
+export function tomPorNome(letra, acidente, menor) {
+  const s = QUINTA[letra] + acidente * 7 - (menor ? 3 : 0), t = { tonica: mod(ALTURA[letra] + acidente, 12), menor: !!menor };
+  return Math.abs(s) <= 7 ? { ...t, arm: s } : t;
+}
+
+/** Quanto cada grau muda ao passar de maior para menor ou de menor para maior. */
+const PARA_MENOR = { 4: -1, 9: -1 }, PARA_MAIOR = { 3: 1, 8: 1, 10: 1 };
+/** Diz se os ajustes trocam o modo da música, e para qual. */
+export const modoTrocado = cfg => (cfg.modo && (cfg.modo === "menor") !== !!cfg.tom.menor ? cfg.modo : null);
+/** Função que ajusta uma nota original à troca de modo. A sensível fica como está, como na escala menor harmônica. */
+export function trocaDeModo(cfg) {
+  const m = modoTrocado(cfg); if (!m) return () => 0;
+  const t = m === "menor" ? PARA_MENOR : PARA_MAIOR; return nota => t[mod(nota - cfg.tom.tonica, 12)] ?? 0;
+}
+/** Tom em que a música está agora, com transposição, modo e grafia escolhidos. */
+export function tomAtual(cfg) {
+  const { arm, centro, ...base } = cfg.tom, m = modoTrocado(cfg), t = { ...base, tonica: mod(base.tonica + cfg.transp, 12), menor: m ? m === "menor" : !!base.menor }; if (centro && !cfg.modo) t.centro = true;
+  const g = cfg.grafia && tomPorNome(cfg.grafia.letra, cfg.grafia.ac, t.menor); return g && g.tonica === t.tonica && g.arm !== undefined ? { ...t, arm: g.arm } : t;
 }
 
 /** Transpõe um tom em semitons. */
@@ -204,13 +227,13 @@ export const maoDaNota = (aj, nota) => aj.papel === "D" || aj.papel === "E" ? aj
  * O arquivo nunca é alterado; a bateria nunca é transposta.
  */
 export function aplicarAjustes(musica, cfg) {
-  const saida = [];
+  const saida = [], modo = trocaDeModo(cfg);
   musica.partes.forEach((p, indice) => {
     const aj = cfg.partes[p.id];
     if (aj.papel === "M") return;
     for (const n of p.notas) {
       let nota = n.nota;
-      if (!p.bateria) { nota += cfg.transp + aj.oitava * 12; while (nota > 127) nota -= 12; while (nota < 0) nota += 12; }
+      if (!p.bateria) { nota += modo(n.nota) + cfg.transp + aj.oitava * 12; while (nota > 127) nota -= 12; while (nota < 0) nota += 12; }
       saida.push({ ...n, nota, parte: indice, mao: p.bateria ? null : maoDaNota(aj, n.nota) });
     }
   });
@@ -219,12 +242,12 @@ export function aplicarAjustes(musica, cfg) {
 
 /** Conta, por mão, quantas notas não existem no teclado do usuário numa dada transposição. */
 export function foraDoTeclado(musica, cfg, transp, primeira, teclas, maos = "DE") {
-  const r = { D: 0, E: 0, abaixo: 0, acima: 0 }, ult = primeira + teclas - 1;
+  const r = { D: 0, E: 0, abaixo: 0, acima: 0 }, ult = primeira + teclas - 1, modo = trocaDeModo(cfg);
   for (const p of musica.partes) {
     const aj = cfg.partes[p.id];
     if (p.bateria || !"DEX".includes(aj.papel)) continue;
     for (const n of p.notas) {
-      const k = n.nota + transp + aj.oitava * 12;
+      const k = n.nota + modo(n.nota) + transp + aj.oitava * 12;
       if ((k < primeira || k > ult) && maos.includes(maoDaNota(aj, n.nota))) { r[maoDaNota(aj, n.nota)]++; k < primeira ? r.abaixo++ : r.acima++; }
     }
   }

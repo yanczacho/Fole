@@ -2,7 +2,7 @@ import test from "node:test"; import assert from "node:assert/strict";
 import { prepararNotacao, soletrar } from "../src/notacao.js"; import { montarExercicio, CATEGORIAS } from "../src/exercicios.js"; import { montarMusica } from "../src/repertorio.js";
 import { pecaParaMusica } from "../src/peca.js"; import { montarCompassos, aplicarAjustes, nomeDaNota } from "../src/musica.js"; import { vistaDoInstrumento, adaptarPeca, versaoAcompanhamento } from "../src/adaptar.js"; import { INSTRUMENTOS, CORDAS } from "../src/mecanica.js";
 export function vista(p, instr = p.instr, transp = 0) {
-  const m = pecaParaMusica(p), n = aplicarAjustes(m, { transp, partes: m.papeis }); n.forEach(x => (x.papel = x.mao)); const comps = montarCompassos(m.midi, m.grade);
+  const m = pecaParaMusica(p), n = aplicarAjustes(m, { transp, tom: p.tom, partes: m.papeis }); n.forEach(x => (x.papel = x.mao)); const comps = montarCompassos(m.midi, m.grade);
   return { m, comps, ...vistaDoInstrumento(n, instr, { baixos: 80, transp, tom: p.tom, ppq: 480, propria: p.instr === instr }) };
 }
 function conferir(p, instr, transp) {

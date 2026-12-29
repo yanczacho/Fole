@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -22,11 +22,15 @@ tags: [fole, midi]
 | Recolher menu | Botão acima da linha do tempo | Amplia a pista. | 1.1.0 |
 | Temas | Topo, "Tema" | Seis opções de cor. | 1.1.0 |
 | Baixos do acordeon | Painel, "Meu instrumento" | 80 baixos (37 teclas) ou 120 baixos (41 teclas). | 1.1.0 |
+| Violão na horizontal | Pista do violão | Segue a tablatura. A casa acesa é a de agora; o círculo vazio é a próxima. Em telas baixas aparece só o braço. | 1.1.1 |
+| Baixos: digitação, escalas e acordes | Aprender, Acordeon | 225 treinos só para a mão esquerda. | 1.1.1 |
+| Ampliar baixos | Acima da pista ou tecla A | Aumenta os botões e os números dos dedos. | 1.1.1 |
+| Dedo do baixo | Painel, "Meu instrumento" | 4 (anelar) ou 3 (médio) no baixo fundamental. Os outros dedos se ajustam. | 1.1.1 |
 | Mostrar os dedos | Painel, "Tela" | Números dos dedos na pista e na partitura. | 1.1.0 |
 | Abrir músicas | Treinar, "Abrir MIDI" ou arrastar | Lê o arquivo, sugere tom e mãos e guarda na lista. Reabrir o mesmo arquivo recupera os ajustes, mesmo renomeado. | 1.0.0 |
 | Lista de músicas | Treinar | Mostra nome, tom atual e duração. "Remover" apaga só da lista. | 1.0.0 |
+| Tom em três cliques | Painel, "Tom" | Escolha a nota (C a B), o acidente e o modo. "Natural" mantém o modo em que a música foi escrita. | 1.1.1 |
 | Escolher o tom | Painel, "Tom" | Clique na tecla do tom. O ponto marca o original. Teclas apagadas têm notas fora do seu teclado. | 1.0.0 |
-| Corrigir o tom do arquivo | Painel, "Tom original" | Não muda o som: corrige o nome do tom e dos acidentes. | 1.0.0 |
 | Mãos | Painel, "Mãos e instrumentos" | Direita, Esquerda, Dividir (a partir de uma tecla), Fundo ou Mudo, por parte. | 1.0.0 |
 | Instrumento, volume e oitava | Dentro de cada parte | Troca o som, ajusta o volume e muda a parte de oitava. | 1.0.0 |
 | Praticar | Barra inferior | Mão direita, esquerda, as duas ou só ouvir. A mão que você não pratica toca sozinha e aparece apagada. | 1.0.0 |
@@ -34,7 +38,7 @@ tags: [fole, midi]
 | Teclado | Painel, "Meu instrumento" | De 25 a 88 teclas e primeira tecla ajustável. Padrão: 61 teclas a partir do Dó 2. | 1.0.0 |
 | Aviso de alcance | Acima das notas | Conta as notas fora do teclado e oferece subir ou descer a mão uma oitava. | 1.0.0 |
 | Repetir trecho | Linha do tempo | Arraste sobre ela ou digite os compassos. | 1.0.0 |
-| Velocidade | Barra inferior | De 25% a 150%, sem mudar o tom. | 1.0.0 |
+| Velocidade | Barra inferior | Digite as batidas por minuto ou a porcentagem, ou arraste a barra. Não muda o tom. | 1.0.0, bpm na 1.1.1 |
 | Metrônomo e contagem | Barra inferior | Seguem os compassos da música. A contagem recomeça do início do compasso. | 1.0.0 |
 | Compasso | Painel, "Compasso" | Troca a fórmula e move o primeiro tempo quando o arquivo está errado. | 1.0.0 |
 | Outro SoundFont | Painel, "Banco de sons" | Usa um `.sf2` ou `.sf3` seu. O que faltar nele vem do padrão. | 1.0.0 |
@@ -48,6 +52,7 @@ tags: [fole, midi]
 | Home | Voltar ao início |
 | ← e → | Compasso anterior ou próximo |
 | + e − | Subir ou descer um semitom |
+| A | Ampliar os baixos do acordeon |
 | L | Ligar ou desligar a repetição |
 | M | Ligar ou desligar o metrônomo |
 | B | Recolher ou abrir o menu lateral |

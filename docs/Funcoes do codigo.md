@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 tags: [fole, midi, código]
 ---
 
@@ -39,16 +39,21 @@ Programa principal: liga as telas, os ajustes de cada música, os dois painéis 
 | `divisoria` | Faz uma divisória arrastável, também pelo teclado. |
 | `montarPaineis` | Monta os painéis conforme o modo: um ou dois instrumentos, com as vistas escolhidas em cada um. |
 | `alternarVista` | Liga ou desliga pista, partitura ou tablatura. Uma delas fica sempre ligada. |
+| `ampliar` | Aumenta a baixaria do acordeon e os números dos dedos. |
 | `focar` | Passa os ajustes para um dos painéis. |
 | `mudarModo` | Muda entre um instrumento, dois juntos, comparação e treinos separados. |
 | `atualizarFolha` | Refaz a partitura de um painel quando algo mudou. |
+| `bpmOriginal` | Andamento principal da música em semínimas por minuto: o que dura mais tempo no arquivo. |
 | `transpor` | Muda a transposição, entre duas oitavas abaixo e duas acima. |
 | `maosNaFaixa` | No acordeon a mão esquerda toca botões, que existem em qualquer tom. |
-| `mostrarTom` | Mostra o tom atual, o seletor em forma de teclado e os tons que cabem no teclado do usuário. |
+| `grafiaAtual` | Letra e acidente do tom atual, como o usuário escolheu ou como a partitura escreve. |
+| `mostrarTom` | Mostra o tom atual, o original como referência, o teclado e os três botões de escolha. |
 | `mostrarAviso` | Avisa quantas notas não cabem no instrumento e oferece mudar a mão de oitava. |
 | `montarPartes` | Monta a lista de partes com mão, instrumento, volume e oitava. |
 | `mostrarTudo` | Atualiza todos os controles da tela com a música e as preferências atuais. |
 | `mostrarPeca` | Mostra título, autor e dica do exercício ou da música do módulo Aprender. |
+| `escolherTom` | Escolhe o tom por letra e acidente, na oitava mais próxima do original. |
+| `mudarVelocidade` | Muda a velocidade, em porcentagem do andamento original, entre 10% e 300%. |
 | `usarBanco` | Troca o banco de sons por um SoundFont do usuário e guarda para as próximas vezes. |
 | `descompactarBanco` | Descompacta os sons antes de tocar, para a primeira nota de cada instrumento não engasgar. |
 | `iniciar` | Inicia o programa: preferências, tela inicial e banco de sons. |
@@ -59,6 +64,7 @@ Tela do módulo Aprender: escolha de instrumento, assunto, nível e lista de exe
 
 | Função | O que faz |
 |---|---|
+| `tiposDe` | Assuntos de um instrumento. Os treinos de baixos só existem no acordeon. |
 | `montarPeca` | Monta a peça escolhida: exercício ou música. |
 | `nomeDoNivel` | Nome do nível, que muda entre exercícios e músicas. |
 | `mostrarAprender` | Desenha a tela Aprender. estado: { instr, cat, nivel }; mudar(parcial) guarda a escolha; abrir(peca) leva ao estúdio. |
@@ -83,6 +89,11 @@ Entendimento musical do arquivo: partes, tom, nomes das notas, mãos, compassos 
 | `armadura` | Armadura de clave de um tom: número positivo são sustenidos, negativo são bemóis. |
 | `nomeDaNota` | Nome de uma nota com o acidente correto para o tom (Fá♯ em Sol maior, Sol♭ em Ré♭ maior). |
 | `nomeDoTom` | Nome por extenso de um tom, como "Sol maior" ou "Dó menor". Em modos e escalas simétricas (centro) mostra só a tônica. |
+| `tomPorNome` | Tom escolhido por letra (C a B), acidente (-1, 0 ou 1) e modo, com a armadura daquela grafia. arm fica de fora quando passaria de sete acidentes. |
+| `PARA_MENOR` | Quanto cada grau muda ao passar de maior para menor ou de menor para maior. |
+| `modoTrocado` | Diz se os ajustes trocam o modo da música, e para qual. |
+| `trocaDeModo` | Função que ajusta uma nota original à troca de modo. A sensível fica como está, como na escala menor harmônica. |
+| `tomAtual` | Tom em que a música está agora, com transposição, modo e grafia escolhidos. |
 | `transporTom` | Transpõe um tom em semitons. |
 | `separarPartes` | Separa o arquivo em partes tocáveis: uma por combinação de trilha e canal. |
 | `estimarTom` | Estima o tom da música pelas notas tocadas, sem confiar no que o arquivo declara. Combina o perfil das notas, quanto elas cabem na escala e a nota mais grave do final. |
@@ -114,7 +125,7 @@ Mostra qualquer música no instrumento escolhido: corda e casa no violão, botõ
 |---|---|
 | `faixaDoInstrumento` | Primeira tecla e quantidade de teclas que o instrumento alcança. |
 | `porAcorde` | Junta notas que começam quase ao mesmo tempo, como num acorde gravado à mão. |
-| `vistaDoInstrumento` | Calcula como as notas aparecem no instrumento. Devolve a lista para desenhar e quantas notas não cabem na mão. op: { baixos, transp, tom, ppq, propria } — propria indica uma peça escrita para este instrumento. |
+| `vistaDoInstrumento` | Calcula como as notas aparecem no instrumento. Devolve a lista para desenhar e quantas notas não cabem na mão. op: { baixos, transp, tom, ppq, propria, modo, escola } — propria indica uma peça escrita para este instrumento; modo, que ele foi trocado; escola, o dedo da fundamental no acordeon. |
 | `caber` | Desloca uma melodia em oitavas inteiras para caber no instrumento e dobra o que ainda sobrar. |
 | `adaptarPeca` | Adapta uma peça do módulo Aprender para outro instrumento, com as mesmas notas, tom, andamento e compassos. As músicas usam o arranjo próprio do outro instrumento no mesmo nível. |
 | `versaoAcompanhamento` | No violão, quem faz só o acompanhamento toca baixo e acordes, em vez da linha de baixo do arranjo solo. Usa o acompanhamento do teclado na região grave do violão. |
@@ -163,6 +174,8 @@ Pistas de cada instrumento: teclado, violão (cordas e casas) e acordeon (teclas
 | Função | O que faz |
 |---|---|
 | `desenharPista` | Desenha um quadro da pista do instrumento escolhido. |
+| `violao` | Violão na horizontal, na mesma ordem da tablatura: Mi agudo em cima, casas da esquerda para a direita. Em cima, as notas vêm da direita e tocam na linha da esquerda; embaixo, o braço acende a casa certa. |
+| `baixaria` | Baixaria: colunas de notas caindo e, embaixo, os botões que acendem. Ampliada, ganha nomes das fileiras e botões maiores. |
 
 ## src/temas.js
 
@@ -244,6 +257,28 @@ Exercícios do módulo Aprender: escalas, terças, sextas, articulação e arpej
 | `montarArpejoViolao` | Monta um arpejo de mão direita para violão sobre posições de acorde. |
 | `listarExercicios` | Lista os títulos de uma categoria e nível, sem montar as notas de todos. |
 | `montarExercicio` | Monta um exercício completo: título, tom, andamento e notas com mão, dedo, corda ou botão. |
+
+## src/baixos.js
+
+Treinos só para os baixos do acordeon: digitação, escalas e acordes na baixaria. Também calcula o dedo de cada botão, para estes treinos e para qualquer acompanhamento. Digitação de referência: escala maior 4-2-4-5-3-5-3-4 e baixo alternado 4-3-2-3 (maior) ou 4-2-3-2 (menor e sétima), e a escola alternativa com o dedo 3 na fundamental, 3-2-3-4-2-4-2-3.
+
+| Função | O que faz |
+|---|---|
+| `passo` | Custo de ir de um botão a outro com dois dedos. Colunas mais altas pedem dedos mais perto do indicador. |
+| `digitarLinha` | Escolhe botão e dedo para uma linha de baixos com o menor movimento de mão. passos: [[botões possíveis]]; op: { escola: 4 ou 3 (dedo da fundamental), ref: coluna da tônica }. |
+| `dedosDaBaixaria` | Dedos de uma sequência de ataques da mão esquerda. ataques: [[{f, col}...]] em ordem de tempo; devolve [[dedo...]]. Baixo com acorde segue o padrão da escola; linhas de três ou mais baixos seguidos são digitadas como escala. |
+| `SINAL` | Botão de cada sinal, contado da coluna da fundamental. A é o acorde do momento. |
+| `PADROES` | Padrões: nome, sinais (sinal ou sinal:duração; + junta dois botões) e compasso. Sem duração, vale o passo da linha. |
+| `SEQ` | Sequências: nome e colunas a partir do Dó. A letra é o tipo do acorde; antes da barra vai o baixo, quando é outro. |
+| `DIG` | Exercícios por nível: padrão, sequência, passo (4 = semínima, 8 = colcheia, 3 = tercina, 16 = semicolcheia) e andamento. |
+| `ESC_B` | Escalas: tônica, tipo, desenho (sd, g3, g4, q = terças quebradas, 2 = duas vezes, d = cada nota duas vezes), passo e andamento. |
+| `por` | Põe um botão na peça: as notas que soam e a que se escreve. |
+| `montarPadrao` | Monta um exercício de padrão: digitação ou acordes. |
+| `acorde` | Botão do acorde. Sem fileira de diminuto, usa a sétima que tem as mesmas notas. |
+| `BOTAO_DO_GRAU` | Botão usual de cada distância da tônica, em semitons: a escala maior fica numa posição só da mão. |
+| `montarEscalaB` | Monta uma escala nos baixos, com botão e dedo escolhidos pelo menor movimento. |
+| `montarBaixos` | Monta um treino de baixos completo, na mesma estrutura dos outros exercícios. |
+| `listarBaixos` | Lista os 15 treinos de baixos de um nível. |
 
 ## src/repertorio.js
 

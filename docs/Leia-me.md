@@ -1,7 +1,7 @@
 ---
 tipo: índice
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -23,6 +23,7 @@ Programa pessoal para treinar músicas em MIDI e aprender violão, teclado e aco
 - [Problemas conhecidos](<Processo/Problemas conhecidos.md>): defeitos e limitações em aberto.
 - [Testes](<Processo/Testes.md>): como testar e resultados.
 - [Fluxo de trabalho](<Processo/Fluxo de trabalho.md>): da ideia à versão publicada.
+- [Versão 1.1.1](<Versoes/2026-12-29 - Fole - Versao 1.1.1.md>): registro técnico da versão.
 - [Versão 1.1.0](<Versoes/2026-12-29 - Fole - Versao 1.1.0.md>): registro técnico da versão.
 - [Versão 1.0.0](<Versoes/2026-12-17 - Fole - Versao 1.0.0.md>): registro técnico da versão.
 

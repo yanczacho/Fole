@@ -29,7 +29,7 @@
     </button>
     <button class="porta" data-ir="aprender">
       <canvas id="amostraAprender" aria-hidden="true"></canvas>
-      <strong>Aprender</strong><span>Escalas, terças, sextas, articulação, arpejos e 15 músicas para violão, teclado e acordeon.</span>
+      <strong>Aprender</strong><span>Escalas, terças, sextas, articulação, arpejos, baixos do acordeon e 15 músicas para violão, teclado e acordeon.</span>
     </button>
   </div>
   <div id="blocoRecente" hidden><button id="recente" class="recente"></button></div>
@@ -70,15 +70,18 @@
     <section>
       <h2>Tom</h2>
       <div id="tomAtual" class="tom-atual"></div>
-      <div id="seletorTom" class="oitava" role="group" aria-label="Escolher o tom"></div>
+      <div id="seletorTom" class="oitava" role="group" aria-label="Escolher a nota do tom"></div>
+      <div class="escolha-tom">
+        <span id="rotTom">Tom</span><div class="segmento" id="tomLetra" role="group" aria-labelledby="rotTom"></div>
+        <span id="rotAc">Acidente</span><div class="segmento" id="tomAcidente" role="group" aria-labelledby="rotAc"><button data-ac="-1">♭ Bemol</button><button data-ac="0">Nenhum</button><button data-ac="1">♯ Sustenido</button></div>
+        <span id="rotModo">Modo</span><div class="segmento" id="tomModo" role="group" aria-labelledby="rotModo"><button data-m="maior">Maior</button><button data-m="menor">Menor</button><button data-m="" title="Como a música foi escrita, sem trocar o modo">Natural</button></div>
+      </div>
       <div class="linha-bt">
         <button class="bt" data-transp="-1" title="Tecla −">− semitom</button>
         <button class="bt" data-transp="1" title="Tecla +">+ semitom</button>
         <button class="bt" data-transp="-12">− oitava</button>
         <button class="bt" data-transp="12">+ oitava</button>
       </div>
-      <button id="tomOriginal" class="bt liso">Voltar ao tom original</button>
-      <label class="campo">Tom original <select id="tomBase"></select></label>
       <p id="notaTom" class="nota"></p>
     </section>
     <section>
@@ -95,6 +98,7 @@
       <div data-de="acordeon">
         <div class="campo"><span>Baixos</span><div class="segmento" id="baixos"><button data-v="80">80 baixos</button><button data-v="120">120 baixos</button></div></div>
         <p id="notaBaixos" class="nota"></p>
+        <div class="campo"><span>Dedo do baixo</span><div class="segmento" id="escola"><button data-v="4" title="Baixo com o anelar e acorde maior com o médio">4, anelar</button><button data-v="3" title="Baixo com o médio e acordes com o indicador">3, médio</button></div></div>
       </div>
       <div data-de="violao"><p class="nota">Seis cordas, afinação padrão (Mi, Lá, Ré, Sol, Si, Mi), até a 19ª casa.</p></div>
     </section>
@@ -148,7 +152,10 @@
       <div class="segmento" id="praticar"><button data-v="D">Mão direita</button><button data-v="E">Mão esquerda</button><button data-v="DE">As duas</button><button data-v="">Só ouvir</button></div>
     </fieldset>
     <label class="campo-barra" id="campoSom">Som do que você toca <select id="somMao"><option value="1">Normal</option><option value="0.35">Baixo</option><option value="0">Sem som</option></select></label>
-    <label class="campo-barra largo"><span>Velocidade <output id="velTexto"></output></span><input id="velocidade" type="range" min="25" max="150" step="5"></label>
+    <div class="campo-barra velocidade" role="group" aria-label="Velocidade">
+      <span class="vel-linha">Velocidade <input id="bpm" type="number" min="10" max="400" step="1" aria-label="Batidas por minuto"> bpm <input id="pct" type="number" min="10" max="300" step="1" aria-label="Porcentagem do andamento original"> %</span>
+      <input id="velocidade" type="range" step="1" aria-label="Velocidade em batidas por minuto">
+    </div>
     <div class="marcas">
       <label class="marcar"><input id="metronomo" type="checkbox"> Metrônomo</label>
       <label class="marcar"><input id="contar" type="checkbox"> Contar antes</label>
@@ -161,12 +168,14 @@
   <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
   <h2>Como usar o Fole</h2>
   <dl>
-    <dt>Treinar</dt><dd>Abra um MIDI. Clique na tecla do tom desejado para transpor. Teclas apagadas são tons em que alguma nota fica fora do seu instrumento.</dd>
-    <dt>Aprender</dt><dd>Escolha o instrumento, o assunto e o nível. Cada nível tem 15 exercícios. Em Músicas há 15 peças em três níveis.</dd>
+    <dt>Treinar</dt><dd>Abra um MIDI. Para mudar o tom, clique na tecla ou escolha tom, acidente e modo. Teclas apagadas são tons em que alguma nota fica fora do seu instrumento.</dd>
+    <dt>Aprender</dt><dd>Escolha o instrumento, o assunto e o nível. Cada nível tem 15 exercícios. Em Músicas há 15 peças em três níveis. No acordeon há também treinos só para os baixos; “Ampliar baixos” aumenta os botões.</dd>
     <dt>Partitura e tablatura</dt><dd>Marque “Mostrar partitura” e “Mostrar tablatura” acima da pista. Clique num compasso para ir até ele. Arraste a divisória para mudar os tamanhos.</dd>
     <dt>Escolher as mãos</dt><dd>Em cada parte do MIDI, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>
     <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu instrumento, deixe o som da sua mão em “Sem som”.</dd>
     <dt>Dois instrumentos</dt><dd>“Dois juntos” serve para duas pessoas na mesma música, cada uma com sua parte. “Dois para comparar” mostra a mesma música em dois instrumentos. “Dois treinos separados” deixa cada lado com sua música e seu botão de tocar. Clique num lado para ajustá-lo.</dd>
+    <dt>Velocidade</dt><dd>Digite as batidas por minuto ou a porcentagem, ou arraste a barra.</dd>
+    <dt>Violão</dt><dd>O braço fica na horizontal, na ordem da tablatura: a corda Mi aguda em cima. As notas vêm da direita. A casa acesa é a que você toca agora, e o círculo vazio mostra a próxima.</dd>
     <dt>Repetir um trecho</dt><dd>Arraste sobre a linha do tempo ou digite os compassos.</dd>
   </dl>
   <h3>Atalhos</h3>
@@ -174,6 +183,7 @@
     <tr><td><kbd>Espaço</kbd></td><td>Tocar ou pausar</td></tr><tr><td><kbd>Home</kbd></td><td>Voltar ao início</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Compasso anterior ou próximo</td></tr><tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Subir ou descer um semitom</td></tr>
     <tr><td><kbd>B</kbd></td><td>Recolher ou abrir o menu lateral</td></tr><tr><td><kbd>P</kbd> <kbd>T</kbd> <kbd>N</kbd></td><td>Mostrar partitura, tablatura ou notas caindo</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Ampliar os baixos do acordeon</td></tr>
     <tr><td><kbd>L</kbd></td><td>Ligar ou desligar a repetição</td></tr><tr><td><kbd>M</kbd></td><td>Ligar ou desligar o metrônomo</td></tr>
   </tbody></table>
   <p class="nota">Versão /*VERSAO*/. Sons: GeneralUser GS. Partitura: VexFlow. As fontes das músicas estão na documentação do projeto. Suas músicas e ajustes ficam só neste navegador.</p>

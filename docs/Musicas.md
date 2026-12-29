@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, músicas, créditos]
 ---
@@ -46,10 +46,11 @@ Todas as composições estão em domínio público. Os arranjos por instrumento 
 
 ## Exercícios
 
-São 1.125: três instrumentos, cinco tipos, cinco níveis e 15 por nível.
+São 1.350. Os três instrumentos têm cinco tipos, em cinco níveis, com 15 por nível (1.125). O acordeon tem mais três tipos só para os baixos (225).
 
 | Tipo | Origem |
 |---|---|
 | Escalas, terças, sextas e arpejos | Construídos pelas regras da teoria (`src/teoria.js`), com 29 tipos de escala |
 | Articulação no teclado e no acordeon | Padrões 1 a 20 de "O Pianista Virtuoso", de Charles-Louis Hanon (1873). Só os padrões foram usados, conferidos com a edição da Mutopia |
+| Baixos do acordeon | Padrões criados para o projeto. Digitação da escala maior (4-2-4-5-3-5-3-4 e 3-2-3-4-2-4-2-3) e do baixo alternado (4-3-2-3 e 4-2-3-2) conforme o artigo [Stradella bass system](https://en.wikipedia.org/wiki/Stradella_bass_system); menor harmônica conforme [Accordion Life](https://accordionlife.com/post/scale-hero-pt-2). As demais escalas são calculadas pelo menor movimento da mão |
 | Articulação no violão | Cromatismos, ligados, alternância de dedos e saltos de corda, criados para o projeto |

@@ -11,8 +11,8 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 
 | Problema | Desde | Situação | Contorno |
 |---|---|---|---|
-| Considera um único tom por música | 1.0.0 | Aberto | Corrigir o tom manualmente |
-| A estimativa de tom e a sugestão de mãos podem errar | 1.0.0 | Aberto | Corrigir em "Tom original" e nas partes |
+| Considera um único tom por música | 1.0.0 | Aberto | Nenhum desde a 1.1.1 |
+| A estimativa de tom e a sugestão de mãos podem errar | 1.0.0 | Aberto | Corrigir as mãos nas partes. O nome do tom não pode ser corrigido desde a 1.1.1 |
 | Ajustes ficam presos ao navegador usado | 1.0.0 | Aberto | Usar sempre o mesmo navegador |
 | Partitura de MIDIs tocados livremente (ex.: Cana Verde) é aproximada | 1.1.0 | Aberto | Usar as notas caindo como referência |
 | No violão, parte das notas de MIDIs cheios não cabe na mão e não aparece | 1.1.0 | Limite do instrumento | O programa avisa quantas; praticar só a melodia |
@@ -23,5 +23,7 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 
 - Funcionamento no PC (Chrome ou Edge).
 - Tom de Polquinha e Cana Verde (o programa usa Sol maior).
+- O significado de "Natural" no modo do tom.
+- Dedo usado no baixo fundamental: 4 ou 3.
 - Digitação e arranjos do violão e do acordeon, tocando no instrumento.
 - Mãos sugeridas para cada música.

@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -32,6 +32,12 @@ tags: [fole, midi]
 | 29/12/2026 | Exercícios gerados por regras, não gravados um a um | Permite conferir todos automaticamente e trocar de tom ou de baixaria | Claude |
 | 29/12/2026 | VexFlow para a partitura e código próprio para as tablaturas | VexFlow funciona sem internet e tem licença livre; tablatura de teclado e acordeon não existe pronta | Claude |
 | 29/12/2026 | Um sintetizador para os dois instrumentos | Mantém os dois no mesmo relógio e gasta menos memória | Claude |
+| 29/12/2026 | Violão na horizontal, na ordem da tablatura | A versão vertical não fazia sentido para quem está começando | Você |
+| 29/12/2026 | Tom original é só referência | O tom passa a ser escolhido em três cliques | Você |
+| 29/12/2026 | "Natural" no modo significa como a música foi escrita | O pedido citava maior, menor ou natural; é a leitura que serve também para modos como o dórico | Claude, a confirmar |
+| 29/12/2026 | Menor usa a escala menor harmônica | Mantém o acorde de sétima do quinto grau, comum no repertório popular | Claude |
+| 29/12/2026 | Dedo 4 na fundamental dos baixos, com opção do 3 | São as duas digitações publicadas; a 4-3 é a usual na Europa continental | Claude |
+| 29/12/2026 | Versão numerada 1.1.1, mesmo com função nova | Escolha do autor | Você |
 
 ## Componentes de terceiros
 

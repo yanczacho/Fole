@@ -6,6 +6,7 @@ import { INSTRUMENTOS, CASAS, BAIXARIAS, colunaDe, botoesDoGrupo, botaoDeBaixo, 
 import { digitarNotas } from "./peca.js";
 import { montarMusica } from "./repertorio.js";
 import { mod } from "./teoria.js";
+import { dedosDaBaixaria } from "./baixos.js";
 
 /** Primeira tecla e quantidade de teclas que o instrumento alcança. */
 export function faixaDoInstrumento(instr, prefs) {
@@ -23,11 +24,11 @@ function porAcorde(notas, folga) {
 
 /**
  * Calcula como as notas aparecem no instrumento. Devolve a lista para desenhar e quantas notas não cabem na mão.
- * op: { baixos, transp, tom, ppq, propria } — propria indica uma peça escrita para este instrumento.
+ * op: { baixos, transp, tom, ppq, propria, modo, escola } — propria indica uma peça escrita para este instrumento; modo, que ele foi trocado; escola, o dedo da fundamental no acordeon.
  */
 export function vistaDoInstrumento(notas, instr, op) {
-  const vis = notas.filter(n => n.papel), igual = op.propria && op.transp === 0, folga = op.propria ? 1 : op.ppq / 14; let semMao = 0;
-  if (instr === "teclado") return { vista: vis.map(n => ({ ...n, bt: undefined, c: undefined, f: undefined, dedo: op.propria && op.transp % 12 === 0 ? n.dedo : undefined })), semMao };
+  const vis = notas.filter(n => n.papel), igual = op.propria && op.transp === 0 && !op.modo, mesmos = op.propria && op.transp % 12 === 0 && !op.modo, folga = op.propria ? 1 : op.ppq / 14; let semMao = 0;
+  if (instr === "teclado") return { vista: vis.map(n => ({ ...n, bt: undefined, c: undefined, f: undefined, dedo: mesmos ? n.dedo : undefined })), semMao };
   if (instr === "violao") {
     const l = vis.map(n => (igual ? { ...n } : { ...n, bt: undefined, c: undefined, f: undefined, dedo: undefined, md: op.propria ? n.md : undefined })), minhas = l.filter(n => n.papel !== "F");
     if (!igual) {
@@ -39,13 +40,15 @@ export function vistaDoInstrumento(notas, instr, op) {
   }
   const saida = [], esq = []; let ref = colunaDe(op.tom.tonica, 0, op.baixos);
   for (const n of vis) {
-    if (n.papel !== "E") { saida.push({ ...n, bt: undefined, c: undefined, f: undefined, dedo: op.propria && op.transp % 12 === 0 ? n.dedo : undefined }); continue; }
-    if (n.bt) { if (!n.esc) continue; const col = colunaDe(mod(n.bt.col * 7 + op.transp, 12), ref, op.baixos); saida.push({ ...n, bt: { ...n.bt, col }, nota: notaEscrita(n.bt.f, col), esc: notaEscrita(n.bt.f, col), dedo: igual ? n.dedo : undefined }); }
+    if (n.papel !== "E") { saida.push({ ...n, bt: undefined, c: undefined, f: undefined, dedo: mesmos ? n.dedo : undefined }); continue; }
+    if (n.bt && !op.modo) { if (!n.esc) continue; const col = colunaDe(mod(n.bt.col * 7 + op.transp, 12), ref, op.baixos); saida.push({ ...n, bt: { ...n.bt, col }, nota: notaEscrita(n.bt.f, col), esc: notaEscrita(n.bt.f, col), dedo: igual ? n.dedo : undefined }); }
     else esq.push(n);
   }
   for (const g of porAcorde(esq, folga)) for (const bt of botoesDoGrupo(g.map(n => n.nota), ref, op.baixos, op.tom)) {
     const maior = g.reduce((a, n) => (n.fim > a.fim ? n : a)), esc = notaEscrita(bt.f, bt.col); saida.push({ ...maior, tick: g[0].tick, ini: g[0].ini, nota: esc, esc, bt, c: undefined, f: undefined, dedo: undefined });
   }
+  // Dedos da mão esquerda, na ordem em que os botões são apertados.
+  const g = porAcorde(saida.filter(n => n.bt), folga); dedosDaBaixaria(g.map(x => x.map(n => n.bt)), op.escola ?? 4).forEach((d, i) => d.forEach((v, k) => (g[i][k].dedo = v)));
   return { vista: saida.sort((a, b) => a.ini - b.ini || a.nota - b.nota), semMao };
 }
 

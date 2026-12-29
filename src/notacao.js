@@ -145,7 +145,7 @@ export class Notacao {
   /** Recebe a música preparada e divide em linhas que cabem na largura. op: { partitura, tablatura, instr, tom, nomes, baixos, dedos, zoom } */
   montar(prep, op) {
     this.prep = prep; this.op = op; this.ligas = new Map(); this.tab = op.tablatura ? linhasTab(op.instr, prep, op) : null;
-    const nP = prep.pautas.length, margem = 58 + (op.partitura ? 34 + Math.abs(armadura(op.tom)) * 10 : 0);
+    const nP = prep.pautas.length, margem = 58 + (op.tablatura && op.instr === "acordeon" ? 26 : 0) + (op.partitura ? 34 + Math.abs(armadura(op.tom)) * 10 : 0);
     const altP = op.partitura ? (nP === 2 ? 212 : op.instr === "violao" ? 138 : 122) : 0, saltos = this.tab ? this.tab.linhas.filter(l => l.salto).length : 0, altT = this.tab ? (this.tab.linhas.length - 1) * this.tab.passo + saltos * 10 + 44 : 0;
     this.alt = altP + altT; this.altP = altP; this.margem = margem;
     const larg = c => { const at = c.ataques.size, dens = this.tab && !op.partitura && this.tab.tipo !== "violao" ? 27 : 24; return Math.max(70, 26 + at * (op.dedos ? dens + 2 : dens)); };
@@ -239,7 +239,7 @@ export class Notacao {
     const topo = ys[0], fundo = ys[ys.length - 1];
     xs.forEach((c, k) => { g.append(el("line", { x1: c.x0, x2: c.x0, y1: topo, y2: fundo, class: "b" })); if (k === xs.length - 1) g.append(el("line", { x1: c.x1, x2: c.x1, y1: topo, y2: fundo, class: "b" })); if (!op.partitura) g.append(el("text", { x: c.x0 + 2, y: topo - 9, class: "num" }, c.c.i + 1)); });
     const ini = prep.comps[s.de].u0, fim = prep.comps[s.ate - 1].u0 + prep.comps[s.ate - 1].n;
-    const vistos = new Set();
+    const vistos = new Set(), pes = new Map();
     for (const q of prep.lista) {
       if (q.q < ini || q.q >= fim) continue; const c = xs.find(c => q.q < c.c.u0 + c.c.n), px = c.m.get(q.q - c.c.u0); if (px === undefined || !Number.isFinite(px)) continue;
       const n = q.n; let li, t, tam = 12, cls = n.mao;
@@ -249,6 +249,7 @@ export class Notacao {
       if (li < 0) continue; const w = t.length * tam * 0.5 + 3;
       g.append(el("rect", { x: px - w / 2, y: ys[li] - 7, width: w, height: 14, class: "fundo" }), el("text", { x: px, y: ys[li] + tam * 0.35, class: "n " + cls, "text-anchor": "middle", "font-size": tam }, t));
       if (tab.tipo === "violao" && n.md) g.append(el("text", { x: px, y: fundo + 16 + (n.md === "p" ? 0 : 0), class: "dedo", "text-anchor": "middle" }, n.md));
+      else if (n.bt && tab.tipo === "acordeon" && n.dedo && op.dedos) { const k = `${q.q}`, ja = pes.get(k); if (ja) ja.textContent += "-" + n.dedo; else { const z = el("text", { x: px, y: fundo + 16, class: "dedo", "text-anchor": "middle" }, n.dedo); pes.set(k, z); g.append(z); } }
       else if (tab.tipo === "violao" && n.lig) g.append(el("text", { x: px, y: fundo + 16, class: "dedo", "text-anchor": "middle" }, "lig."));
     }
   }

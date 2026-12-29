@@ -2,7 +2,7 @@
 
 Programa pessoal para praticar violão, teclado e acordeon. Treina com arquivos MIDI e ensina com exercícios e músicas em vários níveis, com notas caindo, partitura e tablatura. Roda no PC, sem internet, num único arquivo HTML.
 
-**Versão atual:** 1.1.0 (29/12/2026)
+**Versão atual:** 1.1.1 (29/12/2026)
 
 ## Para usar
 

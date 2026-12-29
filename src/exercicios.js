@@ -210,7 +210,7 @@ function montarEscala(cat, linha, instr, nivel, op) {
   const titulo = tipo === "ciclo" ? `${cat === "escalas" ? `Escalas ${menor ? "menores harmônicas" : "maiores"}` : CATEGORIAS[cat] + " simultâneas"} nos 12 tons`
     : cat === "escalas" ? (parcial ? `Cinco notas de ${nomeTonica(ton)} ${menor ? "menor" : "maior"}` : `${nomeTom}${tipo === "sd" ? "" : ", " + NOME_DESENHO[tipo]}`)
     : cromo ? `${CATEGORIAS[cat]} ${cromo === 3 || cromo === 8 ? "menores" : "maiores"} cromáticas` : `${nomeTom}, ${NOME_DESENHO[des2]}${parcial ? " (cinco notas)" : ""}`;
-  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, ...(["maior", "menor", "harm", "melod"].includes(tipo) ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
+  return { titulo: titulo + ritmo + (tipo === "ciclo" ? "" : oitavas) + (nivel === 0 && maos === "E" ? ", mão esquerda" : ""), tom: { tonica: pc, menor: !!menor, ...(["maior", "menor", "harm", "melod"].includes(esc) || tipo === "ciclo" ? {} : { centro: true }) }, notas, bpm: +bpm, num: 4, fim: t0, dica: DICA[cat][op.n % 3] };
 }
 
 /** Divide um acorde longo em compassos, para o acompanhamento recomeçar a cada um. */

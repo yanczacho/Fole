@@ -136,7 +136,7 @@ export function somDoBotao(f, col) {
 export const notaEscrita = (f, col) => { const pc = mod(col * 7 + (f === "C" ? 4 : 0), 12); return naFaixa(pc, f === "B" || f === "C" ? 40 : 50); };
 /** Texto curto de um botão, como "Dó" (baixo), "Mi" sublinhado (contrabaixo) ou "Dó M". */
 export function nomeDoBotao(bt, estilo = "do") {
-  if (bt.f === "C") return nomeDaColuna(bt.col + 4, estilo);
+  if (bt.f === "C") { const n = nomeDaColuna(bt.col + 4, estilo); return { "Mi♯": "Fá", "Si♯": "Dó", "E♯": "F", "B♯": "C" }[n] ?? n; }
   return nomeDaColuna(bt.col, estilo) + (bt.f === "B" ? "" : { M: " M", m: " m", 7: " 7", d: " dim" }[bt.f]);
 }
 /** Botão de baixo solto para uma nota, usando a fileira de contrabaixos quando a coluna fica mais perto da mão. */

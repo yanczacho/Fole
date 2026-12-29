@@ -21,7 +21,7 @@ const som = new Som(), motores = [new Motor(som), new Motor(som)];
 const VISTA = { pista: true, partitura: true, tablatura: false, corte: 0.46 };
 const PADRAO = {
   teclas: 61, primeira: 36, nomes: "do", espaco: 150, verFundo: false, volume: 0.8, metronomo: false, contar: true, somMao: 1,
-  tema: "garrafa", menu: true, baixos: 80, dedos: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
+  tema: "garrafa", menu: true, baixos: 80, escola: 4, ampliar: false, dedos: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
   aprender: { instr: "teclado", cat: "escalas", nivel: 0 }, recente: null,
 };
 const TAMANHOS = [[25, "2 oitavas (25 teclas)"], [37, "3 oitavas (37 teclas)"], [49, "4 oitavas (49 teclas)"], [61, "5 oitavas (61 teclas)"], [73, "6 oitavas (73 teclas)"], [76, "6 oitavas e meia (76 teclas)"], [88, "7 oitavas e meia (88 teclas)"]];
@@ -49,7 +49,7 @@ const motorDe = p => motores[prefs.modo === "separados" ? p.i : 0];
 const motor = () => motorDe(S());
 const instrDe = p => prefs.instr[p.i];
 const estilo = () => (prefs.nomes === "c" ? "c" : "do");
-const tomDe = p => M.transporTom(p.cfg.tom, p.cfg.transp);
+const tomDe = p => M.tomAtual(p.cfg);
 const grupo = p => (junto() ? paineis : [p]);
 const faixa = p => faixaDoInstrumento(instrDe(p), prefs);
 
@@ -59,7 +59,7 @@ const faixa = p => faixaDoInstrumento(instrDe(p), prefs);
 function ajustesIniciais(musica) {
   const sug = musica.papeis ? structuredClone(musica.papeis) : M.sugerirPapeis(musica.partes, prefs.primeira, prefs.teclas);
   for (const p of musica.partes) Object.assign(sug[p.id], { volume: 1, instrumento: null });
-  return { transp: 0, tom: { ...musica.estimado }, partes: sug, praticar: "DE", velocidade: 100, laco: null, lacoLigado: false, formula: "", desloc: 0 };
+  return { transp: 0, tom: { ...musica.estimado }, partes: sug, praticar: "DE", velocidade: 100, laco: null, lacoLigado: false, formula: "", desloc: 0, modo: "", grafia: null };
 }
 const mesclar = (ini, a) => ({ ...ini, ...a, partes: Object.fromEntries(Object.entries(ini.partes).map(([id, x]) => [id, { ...x, ...a?.partes?.[id] }])) });
 
@@ -194,9 +194,9 @@ function compor(p) {
     n.papel = n.mao || (prefs.verFundo && !musica.partes[n.parte].bateria ? "F" : null);
     n.fantasma = !!(n.mao && pratica && !minha);
   }
-  const instr = instrDe(p), v = vistaDoInstrumento(p.notas, instr, { baixos: prefs.baixos, transp: cfg.transp, tom: tomDe(p), ppq: musica.midi.ppq * musica.grade.escala, propria: p.peca?.instr === instr && Object.values(cfg.partes).every(x => !x.oitava) });
+  const instr = instrDe(p), v = vistaDoInstrumento(p.notas, instr, { baixos: prefs.baixos, transp: cfg.transp, tom: tomDe(p), ppq: musica.midi.ppq * musica.grade.escala, modo: !!M.modoTrocado(cfg), escola: prefs.escola, propria: p.peca?.instr === instr && Object.values(cfg.partes).every(x => !x.oitava) });
   p.vista = v.vista; p.semMao = v.semMao; p.maiorNota = p.vista.reduce((m, n) => Math.max(m, n.fim - n.ini), 0);
-  p.maiorCasa = p.vista.reduce((m, n) => Math.max(m, n.f ?? 0), 0); const cs = p.vista.filter(n => n.bt).map(n => n.bt.col); p.temE = cs.length > 0; p.colunas = cs.length ? [Math.min(...cs), Math.max(...cs)] : [0, 0];
+  p.maiorCasa = p.vista.reduce((m, n) => Math.max(m, n.f ?? 0), 0); const cs = p.vista.filter(n => n.bt).map(n => n.bt.col); p.temE = cs.length > 0; p.temD = p.vista.some(n => n.papel && !n.bt); p.colunas = cs.length ? [Math.min(...cs), Math.max(...cs)] : [0, 0];
 }
 
 /** Refaz notas, som e partitura depois de qualquer ajuste. Com canais=true, também recarrega os instrumentos. */
@@ -268,7 +268,8 @@ function montarPaineis() {
       if (prefs.modo === "juntos" && !(paineis[0].peca && paineis[0].peca.cat !== "musicas")) { const s = el("select"); s.setAttribute("aria-label", "O que este instrumento toca"); s.append(...[["tudo", "Toca tudo"], ["mel", "Toca a melodia"], ["aco", "Toca o acompanhamento"]].map(([k, t]) => el("option", { value: k, textContent: t }))); s.value = prefs.papeis[p.i]; s.onchange = () => { prefs.papeis[p.i] = s.value; guardarPrefs(); recompor(); mostrarTudo(); }; barra.append(s); }
       if (prefs.modo === "comparar") { const l = el("input", { type: "checkbox", checked: prefs.soa === "2" || prefs.soa === String(p.i) }); l.onchange = () => { const o = prefs.soa === "2" || prefs.soa === String(1 - p.i); prefs.soa = l.checked ? (o ? "2" : String(p.i)) : o ? String(1 - p.i) : "-"; guardarPrefs(); recompor(); }; barra.append(el("label", { className: "marcar" }, l, "Som")); }
     } else barra.append(seletorInstr(p));
-    for (const [k, t] of [["pista", "Mostrar notas caindo"], ["partitura", "Mostrar partitura"], ["tablatura", "Mostrar tablatura"]]) { const c = el("input", { type: "checkbox", checked: v[k] }); c.dataset.vista = k; c.onchange = () => alternarVista(p, k); barra.append(el("label", { className: "marcar" }, c, dois() ? t.replace("Mostrar ", "").replace(/^./, x => x.toUpperCase()) : t)); }
+    for (const [k, t] of [["pista", instrDe(p) === "violao" ? "Mostrar braço do violão" : "Mostrar notas caindo"], ["partitura", "Mostrar partitura"], ["tablatura", "Mostrar tablatura"]]) { const c = el("input", { type: "checkbox", checked: v[k] }); c.dataset.vista = k; c.onchange = () => alternarVista(p, k); barra.append(el("label", { className: "marcar" }, c, dois() ? t.replace("Mostrar ", "").replace(/^./, x => x.toUpperCase()) : t)); }
+    if (instrDe(p) === "acordeon" && v.pista) { const c = el("input", { type: "checkbox", checked: prefs.ampliar }); c.dataset.ampliar = 1; c.onchange = ampliar; barra.append(el("label", { className: "marcar" }, c, "Ampliar baixos")); }
     const linhaUnica = dois() && !lado, cont = el("div", { className: "conteudo" + (linhaUnica ? " linha" : "") }), folha = v.partitura || v.tablatura, medida = linhaUnica ? "width" : "maxHeight";
     p.folha = null; p.canvas = null;
     if (folha) { const f = el("div", { className: "folha" + (v.pista ? "" : " sozinha") }); f.tabIndex = 0; f.setAttribute("role", "region"); f.setAttribute("aria-label", [v.partitura && "Partitura", v.tablatura && "Tablatura"].filter(Boolean).join(" e ")); if (v.pista) f.style[medida] = v.corte * 100 + "%"; cont.append(f); p.folha = new Notacao(f, seg => { focar(p.i); motorDe(p).irPara(seg); }); p.folhaSuja = true; }
@@ -286,6 +287,9 @@ const observador = new ResizeObserver(l => { for (const e of l) for (const p of 
 
 /** Liga ou desliga pista, partitura ou tablatura. Uma delas fica sempre ligada. */
 function alternarVista(p, k) { const v = prefs.vistas[p.i] = { ...prefs.vistas[p.i] }; v[k] = !v[k]; v.corte = v.partitura && v.tablatura ? 0.6 : 0.46; if (!v.pista && !v.partitura && !v.tablatura) v[k === "pista" ? "partitura" : "pista"] = true; guardarPrefs(); montarPaineis(); }
+
+/** Aumenta a baixaria do acordeon e os números dos dedos. */
+function ampliar() { prefs.ampliar = !prefs.ampliar; guardarPrefs(); document.querySelectorAll("[data-ampliar]").forEach(c => (c.checked = prefs.ampliar)); }
 
 /** Passa os ajustes para um dos painéis. */
 function focar(i) { if (!dois()) i = 0; if (foco === i) return; foco = i; marcarFoco(); for (const m of motores) m.metronomo = false; motor().metronomo = prefs.metronomo; if (S().musica) mostrarTudo(false); else mostrarInstrumento(); linhaSuja = true; }
@@ -310,38 +314,53 @@ function atualizarFolha(p) {
 
 /* ---------- Painel lateral ---------- */
 
+/** Andamento principal da música em semínimas por minuto: o que dura mais tempo no arquivo. */
+function bpmOriginal(p) {
+  const { midi, grade, duracao } = p.musica; if (p.musica.bpm0) return p.musica.bpm0; const a = midi.andamentos.length ? midi.andamentos : [{ tick: 0, us: 5e5 }], soma = new Map();
+  a.forEach((x, i) => { const d = Math.min(duracao, a[i + 1] ? midi.tempo.seg(a[i + 1].tick) : duracao) - midi.tempo.seg(x.tick), b = Math.round(6e8 / x.us) / 10; soma.set(b, (soma.get(b) ?? 0) + Math.max(0, d)); });
+  return (p.musica.bpm0 = [...soma].sort((x, y) => y[1] - x[1])[0][0] / grade.escala);
+}
+
 /** Muda a transposição, entre duas oitavas abaixo e duas acima. */
 function transpor(semitons) {
-  S().cfg.transp = Math.max(-24, Math.min(24, semitons)); mudou();
+  const c = S().cfg; c.transp = Math.max(-24, Math.min(24, semitons)); if (c.transp === 0) c.grafia = null; mudou();
 }
 
 /** No acordeon a mão esquerda toca botões, que existem em qualquer tom. */
 const maosNaFaixa = p => (instrDe(p) === "acordeon" ? "D" : "DE");
 
-/** Mostra o tom atual, o seletor em forma de teclado e os tons que cabem no teclado do usuário. */
+/** Letra e acidente do tom atual, como o usuário escolheu ou como a partitura escreve. */
+function grafiaAtual() {
+  const c = S().cfg, t = tomDe(S()), g = c.grafia; if (g && M.tomPorNome(g.letra, g.ac, t.menor).tonica === t.tonica) return g;
+  const n = M.nomeDaNota(t.tonica, { ...t, centro: false }, "c"); return { letra: n[0], ac: n.includes("♯") ? 1 : n.includes("♭") ? -1 : 0 };
+}
+/** Mostra o tom atual, o original como referência, o teclado e os três botões de escolha. */
 function mostrarTom() {
-  const { cfg, musica } = S(), est = estilo(), fx = faixa(S()), maos = maosNaFaixa(S()), orig = cfg.tom, t = cfg.transp;
-  const sinal = t > 0 ? `${t} semiton${t > 1 ? "s" : ""} acima` : t < 0 ? `${-t} semiton${t < -1 ? "s" : ""} abaixo` : "";
-  $("tomAtual").replaceChildren(M.nomeDoTom(tomDe(S()), est), el("small", { textContent: t ? `${sinal.replace("semiton ", "semitom ")} do original, ${M.nomeDoTom(orig, est)}` : "Tom original" }));
-  $("tomOriginal").hidden = !t;
+  const { cfg, musica } = S(), est = estilo(), fx = faixa(S()), maos = maosNaFaixa(S()), orig = cfg.tom, t = cfg.transp, atual = tomDe(S()), g = grafiaAtual(), modo = M.modoTrocado(cfg);
+  const dist = t ? `, ${Math.abs(t)} ${Math.abs(t) > 1 ? "semitons" : "semitom"} ${t > 0 ? "acima" : "abaixo"}` : "";
+  $("tomAtual").replaceChildren(M.nomeDoTom(atual, est), el("small", { textContent: `Original: ${M.nomeDoTom(orig, est)}${dist}` }));
   let branca = 0;
   $("seletorTom").replaceChildren(...[...Array(12).keys()].map(pc => {
     let d = (pc - orig.tonica + 12) % 12; if (d > 6) d -= 12;
-    const f = M.foraDoTeclado(musica, cfg, d, fx.primeira, fx.teclas, maos), qtd = f.D + f.E, preta = ehPreta(pc), tom = { tonica: pc, menor: orig.menor };
+    const f = M.foraDoTeclado(musica, cfg, d, fx.primeira, fx.teclas, maos), qtd = f.D + f.E, preta = ehPreta(pc), tom = pc === atual.tonica ? atual : { tonica: pc, menor: atual.menor };
     const b = el("button", { className: (preta ? "preta" : "branca") + (qtd ? " fora" : "") });
     b.style.left = preta ? `calc(${(branca * 100) / 7}% - 5.3%)` : `${(branca++ * 100) / 7}%`;
     if (d === 0) b.append(el("i"));
     b.append(M.nomeDaNota(pc, tom, est));
-    b.setAttribute("aria-pressed", String(((orig.tonica + t) % 12 + 12) % 12 === pc));
-    b.title = M.nomeDoTom(tom, est) + (d === 0 ? ", tom original" : ` (${d > 0 ? "+" : "−"}${Math.abs(d)})`) + (qtd ? `. ${qtd} notas fora do seu instrumento` : "");
+    b.setAttribute("aria-pressed", String(pc === atual.tonica));
+    b.title = M.nomeDoTom(tom, est) + (d === 0 ? ", nota do tom original" : ` (${d > 0 ? "+" : "−"}${Math.abs(d)})`) + (qtd ? `. ${qtd} notas fora do seu instrumento` : "");
     b.setAttribute("aria-label", b.title);
-    b.onclick = () => transpor(d);
+    b.onclick = () => { cfg.grafia = null; transpor(d); };
     return b;
   }));
-  const dec = musica.declarado, dif = dec && (M.armadura(dec) !== M.armadura(musica.estimado));
-  $("notaTom").textContent = dif ? `O arquivo diz ${M.nomeDoTom(dec, est)}, mas pelas notas parece ${M.nomeDoTom(musica.estimado, est)}. Corrija acima se não for.` : "";
-  $("tomBase").replaceChildren(...[false, true].map(menor => el("optgroup", { label: menor ? "Menores" : "Maiores" }, ...[...Array(12).keys()].map(tonica => el("option", { value: `${tonica}${menor ? "m" : ""}`, textContent: M.nomeDoTom({ tonica, menor }, est) })))));
-  $("tomBase").value = `${orig.tonica}${orig.menor ? "m" : ""}`;
+  if (!$("tomLetra").children.length) $("tomLetra").append(...["C", "D", "E", "F", "G", "A", "B"].map((l, i) => { const b = el("button", {}, l, el("small", { textContent: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"][i] })); b.dataset.l = l; return b; }));
+  for (const b of $("tomLetra").children) b.setAttribute("aria-pressed", String(b.dataset.l === g.letra));
+  for (const b of $("tomAcidente").children) b.setAttribute("aria-pressed", String(+b.dataset.ac === g.ac));
+  for (const b of $("tomModo").children) b.setAttribute("aria-pressed", String(b.dataset.m === (cfg.modo || "")));
+  const nome = `${{ C: "Dó", D: "Ré", E: "Mi", F: "Fá", G: "Sol", A: "Lá", B: "Si" }[g.letra]}${{ "-1": "♭", 0: "", 1: "♯" }[g.ac]}`, escrito = M.nomeDaNota(atual.tonica, atual, "do"), notas = [];
+  if (nome !== escrito) notas.push(`${nome} e ${escrito} são o mesmo som. A partitura usa ${escrito} para ter menos acidentes.`);
+  if (modo) notas.push(modo === "menor" ? "De maior para menor: a terça e a sexta descem meio tom (menor harmônica)." : "De menor para maior: a terça, a sexta e a sétima sobem meio tom.");
+  $("notaTom").textContent = notas.join(" "); $("notaTom").hidden = !notas.length;
 }
 
 /** Avisa quantas notas não cabem no instrumento e oferece mudar a mão de oitava. */
@@ -427,7 +446,7 @@ function mostrarTudo(paineisTambem = true) {
   [...$("praticar").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(b.dataset.v === alvo.praticar)); if (i < 3) b.textContent = nomes[i]; b.disabled = (b.dataset.v === "D" && !tem("D")) || (b.dataset.v === "E" && !tem("E")); });
   $("legPraticar").textContent = dois() ? `Praticar no instrumento ${foco + 1}` : "Praticar";
   $("campoSom").style.visibility = alvo.praticar ? "visible" : "hidden";
-  $("velocidade").value = cfg.velocidade; mostrarVelocidade(); aplicarLaco(p);
+  mostrarVelocidade(); aplicarLaco(p);
   $("formula").value = cfg.formula; $("desloc").textContent = cfg.desloc > 0 ? `+${cfg.desloc}` : cfg.desloc; $("secCompasso").hidden = !!p.peca;
   $("notaGrade").textContent = musica.grade.corrigida ? "O andamento gravado neste arquivo não acompanha as notas. Os compassos foram realinhados." : "Se o compasso 1 começar no lugar errado, mova o primeiro tempo.";
 }
@@ -439,10 +458,14 @@ function mostrarPeca() {
   $("exAnterior").disabled = pc.n === 0; $("exProximo").disabled = pc.n === 14;
 }
 const vizinha = d => { const pc = S().peca, n = pc && pc.n + d; if (pc && n >= 0 && n < 15) abrirPeca(montarPeca(pc.instr, pc.cat, pc.nivel, n, prefs.baixos)); };
-function mostrarVelocidade() { const p = S(), b = Math.round(p.musica.midi.tempo.bpm(motor().posicao()) * p.cfg.velocidade / 100); $("velTexto").textContent = `${p.cfg.velocidade}%, ${b} bpm`; }
+function mostrarVelocidade() {
+  const p = S(), o = bpmOriginal(p), v = p.cfg.velocidade, s = $("velocidade"); s.min = Math.round(o * 0.25); s.max = Math.round(o * 2); s.value = Math.round((o * v) / 100); $("bpm").value = Math.round((o * v) / 100); $("pct").value = Math.round(v);
+  s.title = `Original: ${Math.round(o)} bpm`;
+}
 function mostrarInstrumento() {
   const i = instrDe(F()); document.querySelectorAll("#secInstrumento [data-de]").forEach(d => (d.hidden = d.dataset.de !== i));
   for (const b of $("baixos").children) b.setAttribute("aria-pressed", String(+b.dataset.v === prefs.baixos));
+  for (const b of $("escola").children) b.setAttribute("aria-pressed", String(+b.dataset.v === prefs.escola));
   $("notaBaixos").textContent = prefs.baixos === 80 ? "37 teclas e 5 fileiras de baixos: contrabaixo, baixo, maior, menor e sétima." : "41 teclas e 6 fileiras de baixos: contrabaixo, baixo, maior, menor, sétima e diminuto.";
 }
 function mostrarPrefs() {
@@ -479,14 +502,18 @@ $("trocarLados").onclick = () => {
 $("ajuda").onclick = () => $("dialogo").showModal();
 $("tocar").onclick = () => tocarPausar();
 $("inicioBt").onclick = () => motor().irPara(S().trecho?.a ?? 0);
-$("tomOriginal").onclick = () => transpor(0);
 for (const b of document.querySelectorAll("[data-transp]")) b.onclick = () => transpor(S().cfg.transp + +b.dataset.transp);
-$("tomBase").onchange = e => { S().cfg.tom = { tonica: parseInt(e.target.value), menor: e.target.value.endsWith("m") }; mudou(); };
+/** Escolhe o tom por letra e acidente, na oitava mais próxima do original. */
+function escolherTom(letra, ac) { const c = S().cfg, t = M.tomPorNome(letra, ac, tomDe(S()).menor); let d = (t.tonica - c.tom.tonica + 12) % 12; if (d > 6) d -= 12; c.grafia = { letra, ac }; c.transp = d; mudou(); }
+$("tomLetra").onclick = e => { const b = e.target.closest("button"); if (b) escolherTom(b.dataset.l, 0); };
+$("tomAcidente").onclick = e => { const b = e.target.closest("button"); if (b) escolherTom(grafiaAtual().letra, +b.dataset.ac); };
+$("tomModo").onclick = e => { const b = e.target.closest("button"); if (b) { S().cfg.modo = b.dataset.m; mudou(); } };
 $("sugerir").onclick = () => { const p = S(), s = M.sugerirPapeis(p.musica.partes, prefs.primeira, prefs.teclas); for (const id in s) Object.assign(p.cfg.partes[id], s[id]); p.ordem = undefined; montarPartes(); mudou(); };
 $("teclas").replaceChildren(...TAMANHOS.map(([v, t]) => el("option", { value: v, textContent: t })));
 const mudouTeclado = () => { mostrarPrefs(); if (S().musica) { mostrarTom(); mostrarAviso(); } guardarPrefs(); };
 $("teclas").onchange = e => { prefs.teclas = +e.target.value; prefs.primeira = { 25: 48, 37: 48, 49: 36, 61: 36, 73: 24, 76: 28, 88: 21 }[prefs.teclas]; mudouTeclado(); };
 $("primeira").onchange = e => { prefs.primeira = +e.target.value; mudouTeclado(); };
+for (const b of $("escola").children) b.onclick = () => { prefs.escola = +b.dataset.v; guardarPrefs(); for (const p of junto() ? [paineis[0]] : paineis) if (p.musica) recompor(p); mostrarInstrumento(); };
 for (const b of $("baixos").children) b.onclick = () => {
   prefs.baixos = +b.dataset.v; guardarPrefs(); mostrarInstrumento(); paineis[1].chave = null;
   for (const p of paineis) if (p.peca?.instr === "acordeon" && !(junto() && p.i === 1)) { p.peca = montarPeca("acordeon", p.peca.cat, p.peca.nivel, p.peca.n, prefs.baixos); p.musica = pecaParaMusica(p.peca); }
@@ -501,7 +528,12 @@ $("formula").onchange = e => { S().cfg.formula = e.target.value; recompor(); gua
 for (const b of document.querySelectorAll("[data-batida]")) b.onclick = () => { const c = S().cfg; c.desloc = Math.max(-8, Math.min(8, c.desloc + +b.dataset.batida)); recompor(); mostrarTudo(false); guardar(); };
 for (const b of $("praticar").children) b.onclick = () => { const p = F(); if (junto() && p.i === 1) p.praticar = b.dataset.v; else p.cfg.praticar = b.dataset.v; recompor(); mostrarTudo(false); guardar(); };
 $("somMao").onchange = e => { prefs.somMao = +e.target.value; for (const p of junto() ? [paineis[0]] : paineis) recompor(p); guardarPrefs(); };
-$("velocidade").oninput = e => { S().cfg.velocidade = +e.target.value; motor().definirVelocidade(S().cfg.velocidade / 100); mostrarVelocidade(); guardar(); };
+/** Muda a velocidade, em porcentagem do andamento original, entre 10% e 300%. */
+function mudarVelocidade(v) { if (!(v > 0)) return mostrarVelocidade(); const c = S().cfg; c.velocidade = Math.max(10, Math.min(300, v)); motor().definirVelocidade(c.velocidade / 100); mostrarVelocidade(); guardar(); }
+$("velocidade").oninput = e => mudarVelocidade((+e.target.value / bpmOriginal(S())) * 100);
+$("bpm").onchange = e => mudarVelocidade((+e.target.value / bpmOriginal(S())) * 100);
+$("pct").onchange = e => mudarVelocidade(+e.target.value);
+for (const id of ["bpm", "pct"]) $(id).onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 $("metronomo").onchange = e => { motor().metronomo = prefs.metronomo = e.target.checked; guardarPrefs(); };
 $("contar").onchange = e => { prefs.contar = e.target.checked; guardarPrefs(); };
 $("volume").oninput = e => { prefs.volume = +e.target.value; som.definirVolume(prefs.volume); guardarPrefs(); };
@@ -531,7 +563,7 @@ addEventListener("keydown", e => {
   const campo = e.target.closest?.("input:not([type=checkbox]),select"), k = e.key;
   if (campo && !(k === " " && e.target.type === "range")) return;
   const ir = d => motor().irPara(S().compassos[Math.max(0, Math.min(S().compassos.length - 1, compassoEm(motor().posicao() - (d < 0 ? 0.4 : 0)) + (d > 0 ? 1 : 0)))].seg);
-  const acao = { " ": () => tocarPausar(), Home: () => $("inicioBt").click(), ArrowLeft: () => ir(-1), ArrowRight: () => ir(1), "+": () => transpor(S().cfg.transp + 1), "=": () => transpor(S().cfg.transp + 1), "-": () => transpor(S().cfg.transp - 1), l: () => $("lacoLigado").click(), m: () => $("metronomo").click(), b: menu, p: () => alternarVista(F(), "partitura"), t: () => alternarVista(F(), "tablatura"), n: () => alternarVista(F(), "pista") }[k.length === 1 ? k.toLowerCase() : k];
+  const acao = { " ": () => tocarPausar(), Home: () => $("inicioBt").click(), ArrowLeft: () => ir(-1), ArrowRight: () => ir(1), "+": () => transpor(S().cfg.transp + 1), "=": () => transpor(S().cfg.transp + 1), "-": () => transpor(S().cfg.transp - 1), l: () => $("lacoLigado").click(), m: () => $("metronomo").click(), b: menu, p: () => alternarVista(F(), "partitura"), t: () => alternarVista(F(), "tablatura"), n: () => alternarVista(F(), "pista"), a: () => paineis.some(p => p.no?.isConnected && instrDe(p) === "acordeon") && ampliar() }[k.length === 1 ? k.toLowerCase() : k];
   if (acao) { e.preventDefault(); if (k === " " && document.activeElement?.blur) document.activeElement.blur(); acao(); }
 });
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("arrastando"); });
@@ -578,7 +610,7 @@ function desenhar(agora) {
   for (const p of dois() ? paineis : [paineis[0]]) {
     if (!p.musica) continue; const m = motorDe(p), pos = m.posicao(true), laco = (p === S() && lacoTemp) || (junto() ? paineis[0].trecho : p.trecho);
     if (p.folhaSuja) atualizarFolha(p);
-    if (p.canvas) desenharPista(p.canvas, { instr: instrDe(p), pos, notas: p.vista, indice: indiceDe(p.vista), maiorNota: p.maiorNota, compassos: p.compassos, laco, tom: tomDe(p), nomes: prefs.nomes, primeira: prefs.primeira, teclas: prefs.teclas, espaco: prefs.espaco, baixos: prefs.baixos, dedos: prefs.dedos, maiorCasa: p.maiorCasa, colunas: p.colunas, temE: p.temE });
+    if (p.canvas) desenharPista(p.canvas, { instr: instrDe(p), pos, notas: p.vista, indice: indiceDe(p.vista), maiorNota: p.maiorNota, compassos: p.compassos, laco, tom: tomDe(p), nomes: prefs.nomes, primeira: prefs.primeira, teclas: prefs.teclas, espaco: prefs.espaco, baixos: prefs.baixos, dedos: prefs.dedos, maiorCasa: p.maiorCasa, colunas: p.colunas, temE: p.temE, temD: p.temD, ampliar: prefs.ampliar });
     p.folha?.posicao(pos, m.tocando);
     const a = m.ancoras[0], falta = m.tocando && m.ancoras.length === 1 && pos < a.pos - 0.05 && prefs.contar ? p.compassos[compassoEm(a.pos, p)] : null; let txt = "";
     if (falta) { const iv = (falta.batidas[falta.num - 1] - falta.batidas[0]) / Math.max(1, falta.num - 1) || 0.5; txt = falta.num - Math.ceil((a.pos - pos) / iv) + 1; if (txt < 1) txt = ""; }

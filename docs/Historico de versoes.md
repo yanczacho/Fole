@@ -1,12 +1,34 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.0
+versao: 1.1.1
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.1 (29/12/2026)
+
+### Adicionado
+- Treinos só para os baixos do acordeon: digitação, escalas e acordes, com 15 em cada um dos cinco níveis (225 no total).
+- **Ampliar baixos**, acima da pista ou pela tecla A: botões maiores, com o nome e o dedo dentro de cada um. O botão seguinte aparece contornado.
+- Dedos da mão esquerda do acordeon na pista, na partitura e na tablatura, com escolha do dedo do baixo fundamental: 4 (anelar) ou 3 (médio).
+- Velocidade em batidas por minuto: digitando o valor ou arrastando a barra. A porcentagem também pode ser digitada.
+- Escolha do tom em três cliques: nota (C a B), acidente (bemol ou sustenido) e modo (maior, menor ou natural).
+- Troca de modo: passa a música de maior para menor, ou o contrário.
+
+### Alterado
+- O violão fica na horizontal, na ordem da tablatura: corda Mi aguda em cima e casas da esquerda para a direita. As notas vêm da direita e a casa a tocar acende no braço.
+- O tom original aparece só como referência. Saíram a lista "Tom original" e o botão "Voltar ao tom original".
+
+### Corrigido
+- As escalas maiores e menores mostravam só a tônica, por exemplo "Dó" em vez de "Dó maior".
+- O nome "Contrabaixo" aparecia cortado na tablatura do acordeon.
+- Textos com pouco contraste no braço do violão e na baixaria, no tema Claro.
+
+### Limitações conhecidas
+- Sem a lista "Tom original", não é mais possível corrigir o nome do tom quando a estimativa do arquivo erra. As notas e o som não são afetados.
 
 ## 1.1.0 (29/12/2026)
 
