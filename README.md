@@ -2,11 +2,11 @@
 
 Programa pessoal para praticar violão, teclado e acordeon. Treina com arquivos MIDI e ensina com exercícios e músicas em vários níveis, com notas caindo, partitura e tablatura. Roda no PC, sem internet, num único arquivo HTML.
 
-**Versão atual:** 1.1.4 (29/12/2026)
+**Versão atual:** 1.1.5 (29/12/2026)
 
 ## Para usar
 
-1. Baixe o `Fole.html` da página [Releases](https://github.com/yanczacho/Fole/releases) deste repositório.
+1. Baixe o `Fole.html` da página [Releases](https://github.com/yanczacho/Fole/releases) deste repositório. Se ainda não houver nenhuma, gere o arquivo com os comandos abaixo.
 2. Abra no Chrome ou no Edge.
 3. Escolha **Treinar** para usar seus MIDIs ou **Aprender** para os exercícios e as músicas.
 

@@ -1,12 +1,23 @@
 ---
 tipo: histórico
 sistema: Fole
-versao: 1.1.4
+versao: 1.1.5
 atualizado: 2026-12-29
 tags: [fole, midi, changelog]
 ---
 
 # Histórico de versões
+
+## 1.1.5 (29/12/2026)
+
+### Alterado
+- **Velocidade só em bpm:** o campo de porcentagem saiu. O número digitado e a barra são sempre em batidas por minuto. Ao lado aparece quanto isso é do original, por exemplo "50% de 200", e clicar ali volta ao andamento original.
+- **Fole em movimento:** no início ele abre e fecha de leve e leva as portas junto. No treino, com a música tocando, abre num compasso e fecha no seguinte.
+- Ao clicar em Treinar ou Aprender, o fole abre até cobrir a tela e fecha mostrando o módulo escolhido.
+
+### Adicionado
+- Versão do programa no canto inferior esquerdo, em todas as telas.
+- "Fole em movimento", no painel "Tela", para desligar o movimento durante o treino. Se o computador estiver configurado para reduzir animações, o fole fica parado e as telas trocam na hora.
 
 ## 1.1.4 (29/12/2026)
 

@@ -9,6 +9,13 @@ tags: [fole, diário]
 
 Uma entrada por sessão de trabalho, da mais recente para a mais antiga.
 
+## 29/12/2026 – Versão 1.1.5
+
+- Criado `src/fole.js`, que desenha as pregas e cuida dos três movimentos: início, treino e troca de tela. O fole do início e o da troca têm o mesmo número de pregas, para um virar o outro sem salto.
+- Dois cliques seguidos em módulos diferentes: vale o último.
+- Medição no ambiente de testes, sem placa de vídeo: com a música pausada, o programa usa quase o mesmo processador que tocando (cerca de 37% contra 48%), porque redesenha a tela sem necessidade. Anotado em [Problemas conhecidos](<Problemas conhecidos.md>).
+- `main` atualizada para a 1.1.5.
+
 ## 29/12/2026 – Versão 1.1.4
 
 - Auditoria dos dedos em todas as peças. No teclado, faltavam em 43 das 75 peças de escalas, 65 das 75 de terças, 46 das 75 de arpejos e em todas as de sextas, articulação (ao menos na nota final) e músicas. O acordeon tinha as mesmas faltas na mão direita. No violão, a mão esquerda estava completa.

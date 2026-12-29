@@ -64,4 +64,6 @@ MIDIS="C:/caminho/dos/midis" npm test
 | 1.1.3 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 53 testes automáticos, 1.485 peças abertas no navegador e 144 verificações de opções |
 | 1.1.3 | 29/12/2026 | PC do usuário | Aberta e usada; correções pedidas entraram na 1.1.4 |
 | 1.1.4 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 59 testes automáticos, 1.485 peças abertas no navegador, 144 verificações de opções, barra conferida em 31.140 posições e capturas nos seis temas |
-| 1.1.4 | – | PC do usuário | Pendente |
+| 1.1.4 | 29/12/2026 | PC do usuário | Aberta e usada; ajustes pedidos entraram na 1.1.5 |
+| 1.1.5 | 29/12/2026 | Chrome no Linux (desenvolvimento) | Aprovado: 59 testes automáticos, 1.485 peças abertas no navegador, 144 verificações de opções e 14 do fole e da velocidade |
+| 1.1.5 | – | PC do usuário | Pendente |

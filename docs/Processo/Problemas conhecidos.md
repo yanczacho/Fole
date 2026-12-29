@@ -18,6 +18,7 @@ Problemas novos devem ser abertos como issue no GitHub e anotados aqui com o nú
 | Em equipamentos que não informam o próprio atraso, como alguns fones Bluetooth, a barra pode passar antes do som | 1.1.2 | Aberto | "Atrasar a barra (ms)", no painel "Tela" |
 | No violão, parte das notas de MIDIs cheios não cabe na mão e não aparece | 1.1.0 | Limite do instrumento | O programa avisa quantas; praticar só a melodia |
 | Dedos calculados são sugestão e podem não ser os mais confortáveis para a sua mão | 1.1.4 | Aberto | Usar o dedo preferido; se um trecho estiver ruim, anotar a peça e o compasso |
+| Com a música pausada, a tela continua sendo redesenhada e gasta processador à toa | 1.0.0 | Aberto | Voltar à lista de exercícios quando não estiver treinando |
 | Com partitura, tablatura e notas caindo juntas numa tela baixa, tudo fica pequeno | 1.1.0 | Aberto | Recolher o menu, arrastar a divisória ou desligar uma das vistas |
 
 ## A confirmar pelo usuário

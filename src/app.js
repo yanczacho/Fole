@@ -5,6 +5,7 @@ import { lerMidi } from "./midi.js";
 import * as M from "./musica.js";
 import { Motor, Som } from "./motor.js";
 import { desenharLinha, ehPreta, aplicarTema } from "./tela.js";
+import { criarFoleInicio, criarFoleMenu, abrirFole } from "./fole.js";
 import { desenharPista } from "./pistas.js";
 import { TEMAS } from "./temas.js";
 import { INSTRUMENTOS } from "./mecanica.js";
@@ -22,7 +23,7 @@ const som = new Som(), motores = [new Motor(som), new Motor(som)];
 const VISTA = { pista: true, partitura: true, tablatura: false, corte: 0.46 };
 const PADRAO = {
   teclas: 61, primeira: 36, nomes: "do", espaco: 150, verFundo: false, volume: 0.8, metronomo: false, contar: true, somMao: 1,
-  tema: "garrafa", menu: true, sinc: 0, baixos: 80, escola: 4, ampliar: false, dedos: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
+  tema: "garrafa", menu: true, sinc: 0, baixos: 80, escola: 4, ampliar: false, dedos: true, fole: true, zoomFolha: 1, modo: "um", divisao: "lado", corte: 0.5, instr: ["teclado", "violao"], vistas: [VISTA, VISTA], papeis: ["mel", "aco"], soa: "0",
   aprender: { instr: "teclado", cat: "escalas", nivel: 0 }, recente: null,
 };
 const TAMANHOS = [[25, "2 oitavas (25 teclas)"], [37, "3 oitavas (37 teclas)"], [49, "4 oitavas (49 teclas)"], [61, "5 oitavas (61 teclas)"], [73, "6 oitavas (73 teclas)"], [76, "6 oitavas e meia (76 teclas)"], [88, "7 oitavas e meia (88 teclas)"]];
@@ -483,7 +484,8 @@ function mostrarPeca() {
 }
 const vizinha = d => { const pc = S().peca, n = pc && pc.n + d; if (pc && n >= 0 && n < 15) abrirPeca(montarPeca(pc.instr, pc.cat, pc.nivel, n, prefs.baixos)); };
 function mostrarVelocidade() {
-  const p = S(), o = bpmOriginal(p), v = p.cfg.velocidade, s = $("velocidade"); s.min = Math.round(o * 0.25); s.max = Math.round(o * 2); s.value = Math.round((o * v) / 100); $("bpm").value = Math.round((o * v) / 100); $("pct").value = Math.round(v);
+  const p = S(), o = bpmOriginal(p), v = p.cfg.velocidade, s = $("velocidade"); s.min = Math.round(o * 0.25); s.max = Math.round(o * 2); s.value = Math.round((o * v) / 100); $("bpm").value = Math.round((o * v) / 100);
+  const b = $("bpmOriginal"), igual = Math.abs(v - 100) < 0.01; b.textContent = igual ? `original` : `${Math.round(v)}% de ${Math.round(o)}`; b.disabled = igual; b.title = `Voltar ao andamento original, ${Math.round(o)} bpm`;
   s.title = `Original: ${Math.round(o)} bpm`;
 }
 function mostrarInstrumento() {
@@ -493,7 +495,7 @@ function mostrarInstrumento() {
   $("notaBaixos").textContent = prefs.baixos === 80 ? "37 teclas e 5 fileiras de baixos: contrabaixo, baixo, maior, menor e sétima." : "41 teclas e 6 fileiras de baixos: contrabaixo, baixo, maior, menor, sétima e diminuto.";
 }
 function mostrarPrefs() {
-  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("zoomFolha").value = prefs.zoomFolha; $("sinc").value = prefs.sinc; $("tema").value = prefs.tema;
+  $("teclas").value = prefs.teclas; $("nomes").value = prefs.nomes; $("espaco").value = prefs.espaco; $("verFundo").checked = prefs.verFundo; $("dedos").checked = prefs.dedos; $("foleVivo").checked = prefs.fole; $("zoomFolha").value = prefs.zoomFolha; $("sinc").value = prefs.sinc; $("tema").value = prefs.tema;
   $("volume").value = prefs.volume; $("metronomo").checked = prefs.metronomo; $("contar").checked = prefs.contar; $("somMao").value = String(prefs.somMao);
   $("modo").value = prefs.modo; $("divisao").hidden = $("trocarLados").hidden = !dois(); for (const b of $("divisao").children) b.setAttribute("aria-pressed", String(b.dataset.v === prefs.divisao));
   document.body.classList.toggle("menu-fechado", !prefs.menu); $("recolher").textContent = prefs.menu ? "Recolher menu" : "Abrir menu"; $("recolher").setAttribute("aria-expanded", String(prefs.menu)); $("recolher").title = "Tecla B";
@@ -508,8 +510,16 @@ function usarTema(id) { prefs.tema = TEMAS[id] ? id : "garrafa"; aplicarTema(pre
 const abrirSeletor = () => $("arquivo").click();
 $("abrir").onclick = $("abrir2").onclick = abrirSeletor;
 $("arquivo").onchange = e => { receberArquivos([...e.target.files]); e.target.value = ""; };
-$("irInicio").onclick = () => irPara("inicio");
-document.querySelectorAll("[data-ir]").forEach(b => (b.onclick = () => irPara(b.dataset.ir)));
+$("irInicio").onclick = () => { if (tela !== "inicio") foleInicio.fechar(); irPara("inicio"); };
+let acabarFole = null;
+/** Vai para Treinar ou Aprender com o fole abrindo e fechando. Sem movimento, a tela muda na hora. */
+function irComFole(destino) {
+  acabarFole?.(); acabarFole = null; if (destino === tela || parado.matches) return irPara(destino);
+  const r = tela === "inicio" && $("foleInicio").offsetParent ? foleInicio.retangulo() : null, m = tela === "estudio" && $("foleMenu").offsetParent && $("foleMenu").getBoundingClientRect(), W = innerWidth, y0 = document.querySelector(".topo").getBoundingClientRect().bottom;
+  $("foleTela").style.top = y0 + "px"; $("foleTela").style.height = innerHeight - y0 + "px"; abrindo = true;
+  acabarFole = abrirFole($("foleTela"), { de: r ?? (m ? { x0: m.left, x1: m.left + 15, y0: m.top, y1: m.bottom } : destino === "aprender" ? { x0: W - 15, x1: W, y0, y1: innerHeight } : { x0: 0, x1: 15, y0, y1: innerHeight }), lado: destino === "treinar" ? "d" : "e", trocar: () => { abrindo = false; irPara(destino); }, aoAbrir: r && ((a, b) => foleInicio.empurrar(a, b)) });
+}
+document.querySelectorAll("[data-ir]").forEach(b => (b.onclick = () => irComFole(b.dataset.ir)));
 $("recente").onclick = abrirRecente; $("verLista").onclick = () => irPara("aprender");
 $("exAnterior").onclick = () => vizinha(-1); $("exProximo").onclick = () => vizinha(1);
 $("tema").replaceChildren(...Object.entries(TEMAS).map(([id, t]) => el("option", { value: id, textContent: t.nome })));
@@ -552,6 +562,7 @@ $("espaco").oninput = e => { prefs.espaco = +e.target.value; guardarPrefs(); };
 $("zoomFolha").oninput = e => { prefs.zoomFolha = +e.target.value; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
 $("sinc").onchange = e => { prefs.sinc = Math.max(-300, Math.min(300, Math.round(+e.target.value || 0))); som.ajuste = prefs.sinc / 1000; mostrarPrefs(); guardarPrefs(); };
 $("dedos").onchange = e => { prefs.dedos = e.target.checked; paineis.forEach(p => (p.folhaSuja = true)); guardarPrefs(); };
+$("foleVivo").onchange = e => { prefs.fole = e.target.checked; guardarPrefs(); };
 $("verFundo").onchange = e => { prefs.verFundo = e.target.checked; recompor(); guardarPrefs(); };
 $("formula").onchange = e => { S().cfg.formula = e.target.value; recompor(); guardar(); };
 for (const b of document.querySelectorAll("[data-batida]")) b.onclick = () => { const c = S().cfg; c.desloc = Math.max(-8, Math.min(8, c.desloc + +b.dataset.batida)); recompor(); mostrarTudo(false); guardar(); };
@@ -559,10 +570,11 @@ for (const b of $("praticar").children) b.onclick = () => { const p = F(); if (j
 $("somMao").onchange = e => { prefs.somMao = +e.target.value; for (const p of junto() ? [paineis[0]] : paineis) recompor(p); guardarPrefs(); };
 /** Muda a velocidade, em porcentagem do andamento original, entre 10% e 300%. */
 function mudarVelocidade(v) { if (!(v > 0)) return mostrarVelocidade(); const c = S().cfg; c.velocidade = Math.max(10, Math.min(300, v)); motor().definirVelocidade(c.velocidade / 100); mostrarVelocidade(); guardar(); }
-$("velocidade").oninput = e => mudarVelocidade((+e.target.value / bpmOriginal(S())) * 100);
-$("bpm").onchange = e => mudarVelocidade((+e.target.value / bpmOriginal(S())) * 100);
-$("pct").onchange = e => mudarVelocidade(+e.target.value);
-for (const id of ["bpm", "pct"]) $(id).onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+/** Muda a velocidade em bpm. O número original arredondado vale como 100% exato. */
+function mudarBpm(v) { const o = bpmOriginal(S()); mudarVelocidade(v === Math.round(o) ? 100 : (v / o) * 100); }
+$("velocidade").oninput = $("bpm").onchange = e => mudarBpm(+e.target.value);
+$("bpmOriginal").onclick = () => mudarVelocidade(100);
+$("bpm").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 $("metronomo").onchange = e => { motor().metronomo = prefs.metronomo = e.target.checked; guardarPrefs(); };
 $("contar").onchange = e => { prefs.contar = e.target.checked; guardarPrefs(); };
 $("volume").oninput = e => { prefs.volume = +e.target.value; som.definirVolume(prefs.volume); guardarPrefs(); };
@@ -628,14 +640,16 @@ const amostras = [["amostraTreinar", "teclado", 4], ["amostraAprender", "violao"
   return { id, dur: m.duracao, e: { instr, notas: vista, indice: indiceDe(vista), maiorNota: 6, compassos: [], laco: null, tom: m.estimado, nomes: "nao", primeira: 36, teclas: 61, espaco: 80, baixos: 80, maiorCasa: Math.max(5, ...vista.map(x => x.f ?? 0)), dedos: false } };
 });
 const parado = matchMedia("(prefers-reduced-motion: reduce)");
+const foleInicio = criarFoleInicio($("foleInicio"), document.querySelectorAll(".porta")), foleMenu = criarFoleMenu($("foleMenu")); let abrindo = false;
 let ultimaPos = -1, erroDesenho = 0;
 function quadro(agora) {
   requestAnimationFrame(quadro);
   try { desenhar(agora); } catch (e) { if (!erroDesenho++) console.error(e); }
 }
 function desenhar(agora) {
-  if (tela === "inicio") { for (const a of amostras) desenharPista($(a.id), { ...a.e, pos: parado.matches ? 3 : (3 + (agora / 1000) * 0.55) % a.dur }); return; }
+  if (tela === "inicio") { if (!abrindo) foleInicio.desenhar(agora, !parado.matches); for (const a of amostras) desenharPista($(a.id), { ...a.e, pos: parado.matches ? 3 : (3 + (agora / 1000) * 0.55) % a.dur }); return; }
   if (tela !== "estudio") return;
+  { const p = S(), m = motor(), c = p.musica && m.tocando ? p.compassos : null; let comp = null; if (c?.length) { const pos = m.posicao(true), i = compassoEm(pos), fim = c[i + 1]?.seg ?? m.fim; comp = { n: i, f: Math.max(0, Math.min(1, (pos - c[i].seg) / Math.max(0.1, fim - c[i].seg))) }; } foleMenu.desenhar(agora, prefs.fole && !parado.matches, !prefs.menu, comp); }
   for (const p of dois() ? paineis : [paineis[0]]) {
     if (!p.musica) continue; const m = motorDe(p), pos = m.posicao(true), laco = (p === S() && lacoTemp) || (junto() ? paineis[0].trecho : p.trecho);
     if (p.folhaSuja) atualizarFolha(p);

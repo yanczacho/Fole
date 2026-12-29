@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.4
+versao: 1.1.5
 atualizado: 2026-12-29
 tags: [fole, design]
 ---
@@ -13,6 +13,8 @@ Regras visuais do Fole. Servem para que telas novas combinem com as atuais.
 ## Ideia central
 
 A tela é um acordeon aberto. As duas portas do início são as caixas, ligadas pelas pregas do fole. Durante o treino, o fole liga o menu ao palco e fecha quando o menu é recolhido. É o único elemento decorativo; o resto fica discreto.
+
+O fole se mexe: respira devagar quando nada toca, muda de sentido a cada compasso durante a música e abre até cobrir a tela na troca entre Treinar e Aprender (cerca de 0,8 segundo).
 
 ## Cores do tema Garrafa
 
@@ -39,4 +41,4 @@ Sofia Sans Semi Condensed em toda a interface. Títulos com peso 800 a 850, cont
 - **Palco escuro, música clara.** Controles sobre o palco são escuros; no menu e na barra, claros.
 - **Escolhas em trilho**, como os registros do acordeon: só a opção ligada tem fundo cheio.
 - **Cantos:** 4 px em teclas e notas, 8 px em controles, 14 px em superfícies.
-- **Movimento:** só a abertura do fole no início. Fica desligada se o computador pedir menos movimento.
+- **Movimento:** só o fole se mexe por conta própria. Fica parado se o computador pedir menos movimento.

@@ -1,7 +1,7 @@
 ---
 tipo: decisões
 sistema: Fole
-versao: 1.1.4
+versao: 1.1.5
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -44,6 +44,10 @@ tags: [fole, midi]
 | 29/12/2026 | Se só couber o dedo ou o nome na nota, aparece o dedo | O nome também aparece na tecla | Claude |
 | 29/12/2026 | Visual refinado sem mudar a disposição | Pedido do autor | Você |
 | 29/12/2026 | O fole e o feltro como marcas visuais | Vêm dos próprios instrumentos e dão identidade sem mudar as telas | Claude |
+| 29/12/2026 | Velocidade ajustada só em bpm; porcentagem é informação | Pedido do autor | Você |
+| 29/12/2026 | Fole em movimento e animado na troca de módulo | Pedido do autor | Você |
+| 29/12/2026 | Tocando, o fole muda de sentido a cada compasso | O movimento acompanha a música em vez de só enfeitar; pode ser desligado | Claude |
+| 29/12/2026 | `main` atualizada para a 1.1 | Pedido do autor | Você |
 | 29/12/2026 | Versão numerada 1.1.1, mesmo com função nova | Escolha do autor | Você |
 
 ## Componentes de terceiros

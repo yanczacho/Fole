@@ -23,6 +23,7 @@
 
 <section class="tela inicio" aria-label="Início">
   <div class="portas">
+    <canvas id="foleInicio" class="fole-inicio" aria-hidden="true"></canvas>
     <button class="porta" data-ir="treinar">
       <canvas id="amostraTreinar" aria-hidden="true"></canvas>
       <strong>Treinar</strong><span>Abra um MIDI, escolha o tom e pratique a música com as notas caindo.</span>
@@ -111,6 +112,7 @@
       <label class="campo" title="Use se a barra ainda passar antes ou depois do som, por exemplo com fone Bluetooth. Positivo atrasa a barra."><span>Atrasar a barra (ms)</span><input id="sinc" type="number" min="-300" max="300" step="10"></label>
       <label class="marcar"><input id="dedos" type="checkbox"> Mostrar os dedos (número no círculo)</label>
       <label class="marcar"><input id="verFundo" type="checkbox"> Mostrar as notas do fundo</label>
+      <label class="marcar"><input id="foleVivo" type="checkbox"> Fole em movimento</label>
     </section>
     <section id="secCompasso">
       <h2>Compasso</h2>
@@ -127,6 +129,7 @@
   </aside>
 
   <section class="area">
+    <canvas id="foleMenu" class="fole-menu" aria-hidden="true"></canvas>
     <div class="ferramentas">
       <button id="recolher" class="bt claro" aria-expanded="true" aria-controls="menu"></button>
       <label class="tela-dupla">Instrumentos na tela <select id="modo"><option value="um">Um</option><option value="juntos">Dois juntos, na mesma música</option><option value="comparar">Dois para comparar</option><option value="separados">Dois treinos separados</option></select></label>
@@ -155,7 +158,7 @@
     </fieldset>
     <label class="campo-barra" id="campoSom">Som do que você toca <select id="somMao"><option value="1">Normal</option><option value="0.35">Baixo</option><option value="0">Sem som</option></select></label>
     <div class="campo-barra velocidade" role="group" aria-label="Velocidade">
-      <span class="vel-linha">Velocidade <input id="bpm" type="number" min="10" max="400" step="1" aria-label="Batidas por minuto"> bpm <input id="pct" type="number" min="10" max="300" step="1" aria-label="Porcentagem do andamento original"> %</span>
+      <span class="vel-linha">Velocidade <input id="bpm" type="number" min="10" max="400" step="1" aria-label="Velocidade em batidas por minuto"> bpm <button id="bpmOriginal" class="bpm-original"></button></span>
       <input id="velocidade" type="range" step="1" aria-label="Velocidade em batidas por minuto">
     </div>
     <div class="marcas">
@@ -165,6 +168,9 @@
     <label class="campo-barra"><span>Volume</span><input id="volume" type="range" min="0" max="1.5" step="0.05"></label>
   </footer>
 </main>
+
+<canvas id="foleTela" class="fole-tela" aria-hidden="true" hidden></canvas>
+<p class="versao">Versão /*VERSAO*/</p>
 
 <dialog id="dialogo">
   <form method="dialog"><button class="bt liso fechar" aria-label="Fechar">Fechar</button></form>
@@ -177,7 +183,7 @@
     <dt>Escolher as mãos</dt><dd>Em cada parte do MIDI, marque Direita, Esquerda, Dividir (as duas mãos numa parte só), Fundo (toca sozinho) ou Mudo.</dd>
     <dt>Praticar uma mão</dt><dd>Escolha a mão embaixo. A outra aparece apagada e o programa toca por você. Se estiver tocando no seu instrumento, deixe o som da sua mão em “Sem som”.</dd>
     <dt>Dois instrumentos</dt><dd>“Dois juntos” serve para duas pessoas na mesma música, cada uma com sua parte. “Dois para comparar” mostra a mesma música em dois instrumentos. “Dois treinos separados” deixa cada lado com sua música e seu botão de tocar. Clique num lado para ajustá-lo.</dd>
-    <dt>Velocidade</dt><dd>Digite as batidas por minuto ou a porcentagem, ou arraste a barra.</dd>
+    <dt>Velocidade</dt><dd>Digite as batidas por minuto (bpm) ou arraste a barra. Ao lado aparece quanto isso é do andamento original; clique ali para voltar a ele.</dd>
     <dt>Violão</dt><dd>O braço fica na horizontal, na ordem da tablatura: a corda Mi aguda em cima. As notas vêm da direita. A casa acesa é a que você toca agora, e o círculo vazio mostra a próxima.</dd>
     <dt>Repetir um trecho</dt><dd>Arraste sobre a linha do tempo ou digite os compassos.</dd>
   </dl>

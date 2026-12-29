@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.4
+versao: 1.1.5
 tags: [fole, midi, código]
 ---
 
@@ -55,8 +55,10 @@ Programa principal: liga as telas, os ajustes de cada música, os dois painéis 
 | `montarPartes` | Monta a lista de partes com mão, instrumento, volume e oitava. |
 | `mostrarTudo` | Atualiza todos os controles da tela com a música e as preferências atuais. |
 | `mostrarPeca` | Mostra título, autor e dica do exercício ou da música do módulo Aprender. |
+| `irComFole` | Vai para Treinar ou Aprender com o fole abrindo e fechando. Sem movimento, a tela muda na hora. |
 | `escolherTom` | Escolhe o tom por letra e acidente, na oitava mais próxima do original. |
 | `mudarVelocidade` | Muda a velocidade, em porcentagem do andamento original, entre 10% e 300%. |
+| `mudarBpm` | Muda a velocidade em bpm. O número original arredondado vale como 100% exato. |
 | `usarBanco` | Troca o banco de sons por um SoundFont do usuário e guarda para as próximas vezes. |
 | `descompactarBanco` | Descompacta os sons antes de tocar, para a primeira nota de cada instrumento não engasgar. |
 | `iniciar` | Inicia o programa: preferências, tela inicial e banco de sons. |
@@ -225,6 +227,25 @@ Teoria usada pelo módulo Aprender: escalas, acordes, notas de um tom e leitura 
 | `notaMidi` | Número MIDI de um nome com oitava, como "C4" (60) ou "Bb3". |
 | `lerCifra` | Lê uma cifra ("F#m7", "D/F#") e devolve tônica, tipo, notas e baixo. |
 | `grau` | Nota de um grau da escala; graus além da oitava continuam subindo (ou descendo, se negativos). |
+
+## src/fole.js
+
+O fole do acordeon: respira no início, acompanha os compassos no treino e abre a tela na troca de módulo.
+
+| Função | O que faz |
+|---|---|
+| `PREGAS` | O mesmo número de pregas no início e na troca de tela, para uma virar a outra sem salto. |
+| `mistura` | Mistura duas cores #rrggbb. p é a parte da primeira. |
+| `desenharFole` | Desenha as pregas entre x0 e x1. Fechado, elas ficam finas e juntas; aberto, cada uma mostra a face clara e a escura. op: { pregas, onda } — onda desloca as pregas do meio. |
+| `respiro` | Respiração do fole parado, entre -1 e 1. Duas ondas de períodos diferentes evitam que pareça mecânica. |
+| `impulso` | Começa recuando um pouco, como quem toma impulso. |
+| `criarFoleInicio` | Fole do início: liga as duas portas e as afasta e aproxima. |
+| `retangulo` | Posição atual do fole na janela, de onde sai a troca de tela. |
+| `fechar` | Recomeça com o fole fechado, para ele abrir ao entrar no início. |
+| `empurrar` | Empurra as portas para que encostem nas pontas dadas. |
+| `criarFoleMenu` | Fole entre o menu e o palco: respira parado e, tocando, abre num compasso e fecha no outro, como na mão do acordeonista. |
+| `desenhar` | compasso: número do compasso e fração já tocada, ou null com a música parada. |
+| `abrirFole` | Troca de tela: o fole abre do lugar onde está até cobrir a janela, a tela muda por baixo e ele fecha para um dos lados. de: retângulo de partida; lado: "e" ou "d", onde ele termina; trocar: muda a tela; aoAbrir: recebe as pontas a cada quadro. |
 
 ## src/mecanica.js
 

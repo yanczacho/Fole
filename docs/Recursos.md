@@ -1,7 +1,7 @@
 ---
 tipo: referência
 sistema: Fole
-versao: 1.1.4
+versao: 1.1.5
 atualizado: 2026-12-29
 tags: [fole, midi]
 ---
@@ -40,7 +40,9 @@ tags: [fole, midi]
 | Teclado | Painel, "Meu instrumento" | De 25 a 88 teclas e primeira tecla ajustável. Padrão: 61 teclas a partir do Dó 2. | 1.0.0 |
 | Aviso de alcance | Acima das notas | Conta as notas fora do teclado e oferece subir ou descer a mão uma oitava. | 1.0.0 |
 | Repetir trecho | Linha do tempo | Arraste sobre ela ou digite os compassos. | 1.0.0 |
-| Velocidade | Barra inferior | Digite as batidas por minuto ou a porcentagem, ou arraste a barra. Não muda o tom. | 1.0.0, bpm na 1.1.1 |
+| Velocidade | Barra inferior | Digite as batidas por minuto ou arraste a barra. Ao lado aparece a porcentagem do original; clique nela para voltar a ele. Não muda o tom. | 1.0.0, só em bpm na 1.1.5 |
+| Fole em movimento | Painel, "Tela" | Liga ou desliga o movimento do fole durante o treino. | 1.1.5 |
+| Versão do programa | Canto inferior esquerdo | Mostra a versão em uso. | 1.1.5 |
 | Metrônomo e contagem | Barra inferior | Seguem os compassos da música. A contagem recomeça do início do compasso. | 1.0.0 |
 | Compasso | Painel, "Compasso" | Troca a fórmula e move o primeiro tempo quando o arquivo está errado. | 1.0.0 |
 | Outro SoundFont | Painel, "Banco de sons" | Usa um `.sf2` ou `.sf3` seu. O que faltar nele vem do padrão. | 1.0.0 |
